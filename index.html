@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d5257">
+  <title>SBG E-Procurement</title>
+  <link rel="icon" type="image/png" href="assets/cropped-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --teal: #0d5257;
+      --teal-deep: #003a3e;
+      --navy: #0f293a;
+      --ink: #182525;
+      --muted: #657474;
+      --line: #e2e9e8;
+      --surface: #fff;
+      --wash: #f4f7f6;
+      --mint: #e8f4f2;
+      --gold: #c58c38;
+      --shadow: 0 16px 44px rgba(15, 41, 58, .08);
+      font-family: "Instrument Sans", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 8px; min-width: 320px; min-height: 100vh; color: var(--ink); background: #e7e8e8; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(13, 82, 87, .35);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+    .icon { width: 20px; height: 20px; display: inline-block; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .serifish, h1, h2, h3 { font-family: "Afacad Flux", sans-serif; }
+    .muted { color: var(--muted); }
+    .eyebrow { color: #647777; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+
+    /* Sign in */
+    .login-screen { min-height: calc(100vh - 16px); display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(420px, .96fr); overflow: hidden; border-radius: 8px; background: #fff; }
+    .login-visual {
+      position: relative; display: flex; min-height: 100vh; flex-direction: column; justify-content: space-between;
+      overflow: hidden; padding: clamp(30px, 5vw, 72px); color: #fff;
+      background: #0d5257;
+    }
+    #facet-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; pointer-events: none; }
+    .visual-content, .visual-brand, .visual-footer { position: relative; z-index: 1; }
+    .brand-lockup { display: flex; align-items: center; gap: 13px; color: inherit; text-decoration: none; }
+    .brand-mark { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.42); border-radius: 14px; background: rgba(255,255,255,.12); }
+    .brand-mark .icon { width: 26px; height: 26px; }
+    .brand-name { display: block; font-size: 16px; font-weight: 700; letter-spacing: .01em; }
+    .brand-caption { display: block; margin-top: 3px; color: rgba(255,255,255,.7); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .visual-content { max-width: 550px; margin: auto 0; padding: 66px 0 86px; }
+    .visual-content .eyebrow { color: #b7d4d0; }
+    .visual-content h1 { max-width: 510px; margin: 19px 0 15px; font-size: clamp(42px, 5.2vw, 70px); line-height: .98; letter-spacing: -.035em; font-weight: 600; }
+    .visual-content p { max-width: 430px; margin: 0; color: rgba(255,255,255,.76); font-size: 16px; line-height: 1.7; }
+    .visual-points { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 31px; }
+    .visual-point { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.88); font-size: 12px; }
+    .visual-point .icon { width: 15px; height: 15px; color: #add9d2; }
+    .visual-footer { color: rgba(255,255,255,.57); font-size: 12px; }
+    .login-panel { position: relative; display: grid; place-items: center; padding: 38px; background: #f8faf9; }
+    .login-box { width: min(100%, 430px); }
+    .mobile-brand { display: none; margin-bottom: 38px; color: var(--teal); }
+    .login-box h2 { margin: 0; font-size: 32px; letter-spacing: -.02em; }
+    .login-intro { margin: 7px 0 27px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .demo-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 21px; padding: 12px 14px; border: 1px solid #d5e8e4; border-radius: 10px; background: #f1f8f6; color: #315d5a; font-size: 12px; line-height: 1.5; }
+    .demo-note .icon { width: 17px; height: 17px; margin-top: 1px; }
+    .field { display: grid; gap: 8px; margin-bottom: 17px; }
+    .field label { color: #293d3d; font-size: 13px; font-weight: 600; }
+    .input-wrap { position: relative; }
+    .input-wrap > .icon { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; transform: translateY(-50%); color: #72817f; }
+    .field input { width: 100%; height: 49px; padding: 0 46px; border: 1px solid #dbe3e1; border-radius: 9px; background: #fff; color: var(--ink); font-size: 14px; }
+    .field input::placeholder { color: #99a5a3; }
+    .field input[aria-invalid="true"] { border-color: #ba4141; }
+    .field-error { min-height: 0; color: #a52e2e; font-size: 12px; }
+    .password-toggle { position: absolute; top: 50%; right: 7px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #657474; transform: translateY(-50%); }
+    .password-toggle:hover { background: var(--wash); }
+    .login-options { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 5px 0 22px; font-size: 13px; }
+    .check-label { display: inline-flex; align-items: center; gap: 8px; color: #536462; cursor: pointer; }
+    .check-label input { width: 15px; height: 15px; accent-color: var(--teal); }
+    .text-button { padding: 4px; border: 0; background: transparent; color: var(--teal); font-size: 13px; font-weight: 600; }
+    .text-button:hover { text-decoration: underline; }
+    .primary-btn { min-height: 47px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 0; border-radius: 9px; background: var(--teal); color: #fff; font-size: 14px; font-weight: 600; transition: background .18s, transform .18s; }
+    .primary-btn:hover { background: #08454a; }
+    .primary-btn:active { transform: translateY(1px); }
+    .primary-btn:disabled { opacity: .65; cursor: wait; }
+    .login-submit { width: 100%; }
+    .login-support { margin: 24px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
+    .login-status { margin-top: 12px; color: #a52e2e; font-size: 12px; }
+
+    /* Application shell */
+    .app-screen { min-height: calc(100vh - 16px); overflow: clip; border-radius: 8px; background: #f8faf9; }
+    .topbar { position: sticky; top: 8px; z-index: 5; height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); }
+    .topbar-left, .topbar-actions, .user-chip, .page-heading, .section-heading, .card-top, .inline-meta { display: flex; align-items: center; }
+    .topbar-left { gap: 12px; }
+    .topbar .brand-lockup { color: var(--ink); }
+    .topbar .brand-mark { width: 39px; height: 39px; border: 0; border-radius: 11px; background: var(--teal); color: #fff; }
+    .topbar .brand-mark .icon { width: 22px; height: 22px; }
+    .topbar .brand-caption { color: #82908e; }
+    .topbar-actions { gap: 10px; }
+    .topbar-product { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #e7eeee; color: #0d5257; font-size: 11px; }
+    .icon-btn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #4a605e; transition: background .15s, border .15s; }
+    .icon-btn:hover { border-color: #c5d8d5; background: #f3f8f7; }
+    .notification-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border: 1.5px solid white; border-radius: 50%; background: #d97742; }
+    .topbar-separator { height: 31px; border-left: 1px solid var(--line); }
+    .user-chip { gap: 9px; padding: 4px 0 4px 4px; border: 0; background: transparent; text-align: left; }
+    .avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #dcece8; color: var(--teal); font-size: 12px; font-weight: 700; }
+    .user-name { display: block; color: #203434; font-size: 12px; font-weight: 600; }
+    .user-role { display: block; margin-top: 3px; color: #82908e; font-size: 11px; }
+    .workspace { max-width: 1440px; margin: 0 auto; padding: 20px 20px 30px; }
+    .page-heading { justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+    .page-heading h1 { margin: 3px 0 0; color: #142a2a; font-size: 34px; line-height: 1.1; letter-spacing: -.02em; }
+    .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .heading-actions { display: flex; gap: 9px; }
+    .outline-btn { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #3e5654; font-size: 12px; font-weight: 600; }
+    .outline-btn:hover { border-color: #b9d1cc; background: #f8fbfa; }
+    .outline-btn .icon { width: 17px; height: 17px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-card, .panel, .table-panel { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 3px 14px rgba(15,41,58,.025); }
+    .stat-card { min-height: 127px; padding: 18px 19px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stat-label { color: #6c7d7a; font-size: 12px; font-weight: 600; }
+    .stat-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: #eaf5f2; color: var(--teal); }
+    .stat-icon.gold { background: #fbf3e8; color: #b77920; }
+    .stat-icon.blue { background: #edf3fa; color: #4b76a7; }
+    .stat-icon.rose { background: #faeeee; color: #bd6464; }
+    .stat-icon .icon { width: 18px; height: 18px; }
+    .stat-value { display: flex; align-items: baseline; gap: 8px; margin-top: 11px; color: #173333; font-size: 27px; font-weight: 700; letter-spacing: -.025em; }
+    .stat-trend { color: #39826f; font-size: 11px; font-weight: 600; letter-spacing: 0; }
+    .stat-foot { margin-top: 3px; color: #82908e; font-size: 11px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr); gap: 17px; }
+    .panel { padding: 20px; }
+    .panel + .panel { margin-top: 17px; }
+    .section-heading { justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .section-heading h2 { margin: 0; color: #213838; font-size: 20px; line-height: 1.1; }
+    .section-heading p { margin: 5px 0 0; color: #84918f; font-size: 11px; }
+    .period-select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #526461; font-size: 11px; }
+    .bar-chart { height: 238px; display: flex; align-items: end; gap: clamp(10px, 3vw, 26px); padding: 14px 14px 0; border-bottom: 1px solid #e8eeed; background: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, #edf1f0 56px, transparent 57px); }
+    .bar-group { height: 100%; display: flex; flex: 1; flex-direction: column; justify-content: end; align-items: center; gap: 8px; min-width: 34px; }
+    .bars { height: 190px; width: 100%; display: flex; align-items: end; justify-content: center; gap: 5px; }
+    .bar { width: min(25px, 42%); min-height: 8px; border-radius: 5px 5px 0 0; background: #0d7779; transition: height .25s ease; }
+    .bar.paid { background: #edb45f; }
+    .bar-label { padding-bottom: 9px; color: #82908e; font-size: 10px; }
+    .legend { display: flex; gap: 17px; margin-top: 14px; color: #6b7977; font-size: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: #0d7779; }
+    .legend-dot.gold { background: #edb45f; }
+    .trend-chart { width: 100%; height: 177px; overflow: visible; }
+    .trend-labels { display: flex; justify-content: space-between; padding: 0 8px; color: #84918f; font-size: 10px; }
+    .approval-list { display: grid; }
+    .approval-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #edf1f0; }
+    .approval-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .approval-symbol { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: #edf5f2; color: var(--teal); }
+    .approval-symbol .icon { width: 17px; height: 17px; }
+    .approval-title { color: #304544; font-size: 12px; font-weight: 600; }
+    .approval-subtitle { margin-top: 4px; color: #899593; font-size: 10px; }
+    .count-badge { min-width: 27px; padding: 5px 7px; border-radius: 999px; background: #f8f0e5; color: #a76b1e; text-align: center; font-size: 10px; font-weight: 700; }
+    .activity-list { display: grid; }
+    .activity-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf1f0; }
+    .activity-item:last-child { border: 0; padding-bottom: 0; }
+    .activity-mark { width: 8px; height: 8px; flex: 0 0 auto; margin: 5px 0 0 2px; border-radius: 50%; background: #57a58f; box-shadow: 0 0 0 4px #edf6f3; }
+    .activity-copy { color: #50615f; font-size: 11px; line-height: 1.45; }
+    .activity-copy strong { color: #253b3a; font-weight: 600; }
+    .activity-time { margin-top: 4px; color: #929d9b; font-size: 10px; }
+
+    /* Navigation drawer */
+    .drawer-scrim { position: fixed; inset: 0; z-index: 9; background: rgba(10,27,34,.38); opacity: 0; transition: opacity .2s ease; }
+    .drawer-scrim.open { opacity: 1; }
+    .nav-drawer { position: fixed; z-index: 10; top: 66px; right: auto; bottom: 8px; left: 8px; width: min(288px, 92vw); display: flex; flex-direction: column; background: #fff; box-shadow: 5px 5px 20px rgba(15,41,58,.12); transform: translateX(-105%); transition: transform .24s cubic-bezier(.2,0,0,1); }
+    .nav-drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 21px 22px 18px; border-bottom: 1px solid var(--line); }
+    .drawer-title { margin: 0; font-size: 24px; }
+    .drawer-subtitle { margin-top: 3px; color: #83908e; font-size: 11px; }
+    .drawer-scroll { flex: 1; overflow: auto; padding: 13px 14px 20px; }
+    .nav-group { margin: 3px 0; }
+    .nav-group-button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent; color: #3c5351; text-align: left; transition: background .14s, color .14s; }
+    .nav-group-button:hover, .nav-group-button[aria-expanded="true"] { background: #f0f7f5; color: var(--teal); }
+    .nav-group-button.active { background: #eaf4f1; color: var(--teal); }
+    .nav-group-button .icon:first-child { width: 19px; height: 19px; color: #64817d; }
+    .nav-group-button[aria-expanded="true"] .icon:first-child { color: var(--teal); }
+    .nav-group-label { flex: 1; font-size: 13px; font-weight: 600; }
+    .chevron { width: 16px !important; height: 16px !important; transition: transform .18s; }
+    .nav-group-button[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .nav-children { display: grid; gap: 2px; margin: 3px 0 7px 20px; padding-left: 17px; border-left: 1px solid #dfe9e6; }
+    .nav-child { min-height: 37px; display: flex; align-items: center; gap: 9px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: #667875; text-align: left; font-size: 12px; transition: background .14s, color .14s; }
+    .nav-child::before { width: 5px; height: 5px; border-radius: 50%; background: #b6c8c4; content: ""; }
+    .nav-child:hover, .nav-child.active { background: #eaf4f1; color: #0d5257; font-weight: 600; }
+    .nav-child.active::before { background: #0d7779; }
+    .drawer-footer { display: flex; align-items: center; gap: 11px; padding: 15px 20px; border-top: 1px solid var(--line); }
+    .drawer-brand-icon { width: 35px; height: 35px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 6px; background: white; }
+    .drawer-brand-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .drawer-user { flex: 1; min-width: 0; }
+    .logout-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: #8a4c4c; font-size: 11px; font-weight: 600; }
+    .logout-btn:hover { background: #fbf1f1; }
+
+    /* Module pages */
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; color: #84918f; font-size: 11px; }
+    .breadcrumbs .icon { width: 13px; height: 13px; }
+    .module-summary { max-width: 760px; }
+    .module-callout { display: flex; align-items: flex-start; gap: 13px; margin: 0 0 19px; padding: 15px 17px; border: 1px solid #dbe9e5; border-radius: 11px; background: #f2f8f6; }
+    .module-callout .stat-icon { flex: 0 0 auto; }
+    .module-callout strong { display: block; margin: 1px 0 4px; color: #274c49; font-size: 12px; }
+    .module-callout p { margin: 0; color: #6a7f7b; font-size: 11px; line-height: 1.55; }
+    .module-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin-bottom: 18px; }
+    .mini-stat { padding: 15px 17px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .mini-stat span { display: block; color: #73827f; font-size: 11px; }
+    .mini-stat strong { display: block; margin-top: 6px; color: #1d3836; font-size: 22px; }
+    .table-panel { overflow: hidden; }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px; border-bottom: 1px solid var(--line); }
+    .table-toolbar h2 { margin: 0; font-size: 19px; }
+    .table-controls { display: flex; align-items: center; gap: 8px; }
+    .search-field { position: relative; }
+    .search-field .icon { position: absolute; top: 50%; left: 10px; width: 15px; height: 15px; color: #80908d; transform: translateY(-50%); }
+    .search-field input, .table-controls select { height: 36px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #465b58; font-size: 11px; }
+    .search-field input { width: min(190px, 32vw); padding: 0 10px 0 32px; }
+    .table-controls select { padding: 0 9px; }
+    .table-scroll { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    .data-table th { padding: 12px 18px; background: #f9fbfa; color: #7b8a87; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .data-table td { padding: 14px 18px; border-top: 1px solid #edf1f0; color: #526360; font-size: 11px; }
+    .data-table td:first-child { color: #29413f; font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 999px; background: #eef5f1; color: #42806a; font-size: 10px; font-weight: 600; }
+    .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.pending, .status.in-review { background: #fcf4e8; color: #a5752d; }
+    .status.draft { background: #f0f2f3; color: #778381; }
+    .status.rejected, .status.overdue { background: #faeeee; color: #ad5b5b; }
+    .table-empty { padding: 34px !important; color: #84918f !important; text-align: center; }
+    .table-footer { display: flex; justify-content: space-between; gap: 12px; padding: 13px 18px; border-top: 1px solid var(--line); color: #83908e; font-size: 10px; }
+
+    /* Dialog and notifications */
+    .modal-layer { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(10,27,34,.48); }
+    .modal { width: min(100%, 480px); padding: 23px; border-radius: 14px; background: #fff; box-shadow: 0 24px 70px rgba(15,41,58,.24); }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .modal-header h2 { margin: 0; font-size: 25px; }
+    .modal-header p { margin: 4px 0 0; color: #7e8d8a; font-size: 11px; }
+    .modal .field input, .modal .field select { height: 43px; padding: 0 11px; border: 1px solid #dbe3e1; border-radius: 8px; background: #fff; color: var(--ink); font-size: 12px; }
+    .modal .field { margin-bottom: 13px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; z-index: 30; right: 22px; bottom: 22px; display: flex; align-items: center; gap: 10px; max-width: min(400px, calc(100vw - 32px)); padding: 13px 16px; border-radius: 10px; background: #153c3b; box-shadow: var(--shadow); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast .icon { width: 17px; height: 17px; color: #a8d7c8; }
+    .mobile-overlay-close { display: none; }
+
+    @media (max-width: 900px) {
+      .login-screen { grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); }
+      .login-visual { padding: 34px; }
+      .visual-content h1 { font-size: 51px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .login-screen { display: block; }
+      .login-visual { min-height: 220px; padding: 22px 24px; }
+      .visual-content { display: block; margin: 0; padding: 18px 0 0; }
+      .visual-content .eyebrow, .visual-content p, .visual-points { display: none; }
+      .visual-content h1 { max-width: 360px; margin: 0; font-size: 29px; line-height: 1.02; }
+      .visual-footer { display: none; }
+      .login-panel { min-height: calc(100vh - 220px); padding: 32px 24px 40px; }
+      .mobile-brand { display: none; }
+      .login-box h2 { font-size: 29px; }
+      .topbar { height: 65px; padding: 0 15px; }
+      .topbar .brand-caption { display: none; }
+      .topbar .brand-name { font-size: 13px; }
+      .topbar .brand-mark { width: 35px; height: 35px; }
+      .topbar-left { gap: 9px; }
+      .topbar-actions { gap: 7px; }
+      .topbar-separator, .user-details, #notification-button { display: none; }
+      .user-chip { padding: 0; }
+      .avatar { width: 34px; height: 34px; }
+      .workspace { padding: 26px 15px 42px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .page-heading h1 { font-size: 30px; }
+      .heading-actions { width: 100%; }
+      .stats-grid { gap: 10px; }
+      .stat-card { min-height: 115px; padding: 14px; }
+      .stat-value { font-size: 24px; }
+      .panel { padding: 15px; }
+      .bar-chart { gap: 7px; padding-right: 1px; padding-left: 1px; }
+      .bars { gap: 3px; }
+      .bar { width: 35%; }
+      .table-toolbar { align-items: flex-start; flex-direction: column; padding: 15px; }
+      .table-controls { width: 100%; }
+      .search-field { flex: 1; }
+      .search-field input { width: 100%; }
+      .data-table th, .data-table td { padding-right: 13px; padding-left: 13px; }
+      .module-stats { gap: 8px; }
+      .mini-stat { padding: 12px; }
+      .mini-stat strong { font-size: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    .login-screen { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .login-visual { grid-column: span 5; min-height: calc(100vh - 16px); padding: 28px; background: #0d5257; }
+    .login-panel { position: relative; grid-column: span 7; min-height: calc(100vh - 16px); overflow: hidden; background: #f8faf9; }
+    .login-watermark { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+    .login-watermark img { width: min(400px, 75%); height: auto; opacity: .075; }
+    .login-box { position: relative; z-index: 1; width: min(100%, 448px); }
+    .login-card { display: flex; flex-direction: column; gap: 24px; padding: 24px; border: 1px solid rgba(112,121,121,.4); border-radius: 12px; background: transparent; }
+    .login-company-logo { padding-bottom: 20px; border-bottom: 1px solid rgba(112,121,121,.24); }
+    .login-company-logo img { display: block; width: auto; height: 54px; max-width: 100%; object-fit: contain; object-position: left center; }
+    .login-card-heading { display: flex; flex-direction: column; gap: 4px; }
+    .login-card-heading h2 { margin: 0; color: #191c1c; font-size: 24px; line-height: 30px; }
+    .login-card-heading p { margin: 0; color: #404849; font-size: 14px; line-height: 20px; }
+    .login-card form { display: flex; flex-direction: column; gap: 14px; }
+    .login-card .field { gap: 6px; margin-bottom: 0; }
+    .login-card .field label { color: #191c1c; font-size: 12px; font-weight: 600; }
+    .login-card .field input { min-height: 44px; height: 44px; border-color: #bfc8c9; border-radius: 8px; background: rgba(255,255,255,.9); }
+    .login-card .field input:focus { border-color: #003a3e; box-shadow: 0 0 0 2px rgba(0,58,62,.13); outline: none; }
+    .login-card .input-wrap > .icon { width: 18px; height: 18px; }
+    .login-card .password-toggle { right: 3px; }
+    .login-options { justify-content: flex-start; margin: 0; padding: 8px 0; }
+    .login-submit { min-height: 44px; border-radius: 8px; background: #003a3e; }
+    .login-submit:hover { background: #0d5257; }
+    .login-status:empty { display: none; }
+    .visual-brand .brand-mark { width: 42px; height: 42px; padding: 3px; border: 0; border-radius: 7px; background: #f8faf9; }
+    .visual-brand .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+    .visual-content { max-width: 390px; padding: 34px 0; }
+    .visual-content h1 { font-size: clamp(27px, 2.7vw, 38px); line-height: 1.18; letter-spacing: -.025em; }
+    .visual-content p { font-size: 13px; line-height: 1.5; }
+    .visual-footer { display: flex; justify-content: space-between; gap: 14px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.2); font-size: 10px; }
+
+    .topbar { height: 58px; padding: 0 20px; }
+    .topbar-wordmark img { display: block; width: 142px; height: auto; }
+    .topbar-product { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #e7eeee; color: #0d5257; font-size: 11px; }
+    .topbar .icon-btn { width: 34px; height: 34px; border-color: #e2e9e8; border-radius: 7px; background: #f2f6f5; color: #0d5257; }
+    .topbar-actions { margin-left: auto; }
+    .topbar-logo { width: 42px; height: 42px; display: grid; place-items: center; overflow: hidden; border-radius: 6px; }
+    .topbar-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .topbar .brand-caption { color: #657474; }
+    .topbar-actions { margin-left: auto; }
+    .workspace { max-width: none; margin: 0 auto; padding: 28px clamp(20px, 3vw, 42px) 48px; }
+    .page-heading { align-items: flex-end; }
+    .page-heading h1 { color: #191c1c; font-size: 32px; }
+    .page-heading p { max-width: 750px; color: #404849; font-size: 14px; }
+    .dashboard-heading { align-items: flex-end; }
+    .dashboard-summary { display: flex; flex-direction: column; gap: 5px; }
+    .dashboard-summary h1 { margin: 0; color: #191c1c; font-size: 32px; line-height: 1.2; }
+    .dashboard-summary p { margin: 0; color: #404849; font-size: 14px; line-height: 1.5; }
+    .dashboard-date { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 7px 11px; border: 1px solid #bfc8c9; border-radius: 7px; background: white; color: #404849; font-size: 11px; }
+    .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .dashboard-grid > div { display: contents; }
+    .dashboard-card { min-width: 0; padding: 20px; border: 1px solid rgba(112,121,121,.34); border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(15,41,58,.04); }
+    .dashboard-card .section-heading { align-items: flex-start; margin-bottom: 13px; }
+    .dashboard-card .section-heading h2 { color: #191c1c; font-size: 18px; }
+    .dashboard-card .section-heading p { color: #404849; font-size: 12px; }
+    .chart-badge { flex: 0 0 auto; padding: 6px 9px; border-radius: 5px; background: #c9e3f9; color: #1a3344; font-size: 10px; font-weight: 600; white-space: nowrap; }
+    .chart-badge.muted-badge { background: #e7e8e8; color: #003a3e; }
+    .chart-badge.teal-badge { background: #0d5257; color: white; }
+    .chart-wrap { position: relative; width: 100%; height: 264px; }
+    .chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+    .nav-drawer { top: 66px; right: auto; left: 8px; bottom: 8px; width: 288px; background: #0d5257; box-shadow: 5px 5px 20px rgba(15,41,58,.14); transform: translateX(-105%); }
+    .nav-drawer.open { transform: translateX(0); }
+    .drawer-header { justify-content: flex-start; padding: 19px 20px 10px; border: 0; }
+    .drawer-title { color: white; font-size: 12px; font-family: "Instrument Sans", sans-serif; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .drawer-subtitle { display: none; }
+    .drawer-header .icon-btn { display: none; }
+    .drawer-scroll { padding: 4px 12px 20px; }
+    .nav-dashboard { margin-bottom: 5px; }
+    .nav-group { margin: 2px 0; }
+    .nav-group-button { min-height: 44px; gap: 13px; padding: 0 12px; border-radius: 8px; color: rgba(255,255,255,.88); }
+    .nav-group-button:hover, .nav-group-button[aria-expanded="true"], .nav-group-button.active { background: rgba(255,255,255,.14); color: white; }
+    .nav-group-button .icon:first-child, .nav-group-button[aria-expanded="true"] .icon:first-child { color: rgba(255,255,255,.9); }
+    .nav-group-label { font-size: 13px; font-weight: 500; }
+    .nav-children { gap: 0; margin: 3px 0 7px 21px; padding-left: 12px; border-color: rgba(255,255,255,.27); }
+    .nav-child { min-height: 34px; padding: 5px 9px; color: rgba(255,255,255,.78); font-size: 12px; }
+    .nav-child::before { background: rgba(255,255,255,.52); }
+    .nav-child:hover, .nav-child.active { background: rgba(255,255,255,.12); color: white; }
+    .nav-child.active::before { background: #f5c46e; }
+    .drawer-footer { padding: 13px 15px; border-color: rgba(255,255,255,.22); }
+    .drawer-brand-icon { border: 1px solid rgba(255,255,255,.24); }
+    .drawer-footer .user-name { color: white; }
+    .drawer-footer .user-role { color: rgba(255,255,255,.68); }
+    .logout-btn { color: rgba(255,255,255,.82); }
+    .logout-btn:hover { background: rgba(255,255,255,.12); color: white; }
+
+    @media (min-width: 701px) {
+      .workspace { margin-left: 288px; }
+      .app-screen.sidebar-collapsed .workspace { margin-left: 0; }
+      .nav-drawer:not(.open) { visibility: hidden; }
+    }
+    @media (max-width: 700px) {
+      .login-screen { display: block; }
+      .login-visual { display: none; }
+      .login-panel { min-height: calc(100vh - 16px); padding: 24px; }
+      .nav-drawer { top: 62px; width: min(320px, 88vw); }
+      .drawer-header .icon-btn { display: grid; }
+      .workspace { margin: 0; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-heading { align-items: flex-start; }
+    }
+    @media (max-width: 650px) {
+      .login-panel { padding: 18px; }
+      .login-card { gap: 19px; padding: 20px; }
+      .login-company-logo img { height: 48px; }
+      .login-card-heading h2 { font-size: 22px; }
+      .topbar { height: 54px; padding: 0 10px; }
+      .topbar-wordmark img { width: 108px; }
+      .topbar-product { display: none; }
+      .topbar-logo { width: 35px; height: 35px; }
+      .topbar .brand-name { font-size: 12px; }
+      .topbar .brand-caption { display: none; }
+      .workspace { padding: 22px 14px 36px; }
+      .dashboard-heading { gap: 12px; }
+      .dashboard-summary h1 { font-size: 26px; }
+      .dashboard-date { align-self: flex-start; }
+      .dashboard-card { padding: 15px; }
+      .dashboard-card .section-heading { flex-direction: column; }
+      .chart-wrap { height: 238px; }
+      .nav-drawer { top: 62px; }
+    }
+    @media (min-width: 701px) {
+      .login-box { width: min(70%, 448px); }
+      .login-card { gap: 14px; padding: 14px; border-radius: 8px; }
+      .login-company-logo { padding-bottom: 14px; }
+      .login-company-logo img { height: 54px; }
+      .login-card-heading { gap: 2px; }
+      .login-card-heading h2 { font-size: 16px; line-height: 20px; }
+      .login-card-heading p { font-size: 9px; line-height: 12px; }
+      .login-card form { gap: 8px; }
+      .login-card .field { gap: 3px; }
+      .login-card .field label { font-size: 9px; line-height: 10px; }
+      .login-card .field input { min-height: 30px; height: 30px; padding: 0 34px; border-radius: 5px; font-size: 9px; }
+      .login-card .input-wrap > .icon { left: 10px; width: 14px; height: 14px; }
+      .login-card .password-toggle { right: 2px; width: 26px; height: 26px; }
+      .login-options { gap: 6px; padding: 6px 0; font-size: 9px; }
+      .check-label { gap: 5px; }
+      .check-label input { width: 11px; height: 11px; }
+      .login-submit { min-height: 32px; border-radius: 5px; font-size: 9px; }
+      .login-support { margin-top: 16px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1 2.5 2 1-2 1L19 21l-1-2.5-2-1 2-1 1-2.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 3v18l3-2 3 2 2-2 3 2 2-2 3 2V3l-3 2-3-2-2 2-3-2-3 2-3-2Z"/><path d="M8 9h8M8 13h8M8 17h4"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6a3 3 0 0 1-3-3V6.5Z"/><path d="M3 8h17M16 14h.01"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0V6H9V4.5ZM9 12h6M9 16h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1 0 1.9-.2 2.7-.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
+  </svg>
+
+  <main id="login-screen" class="login-screen">
+    <section class="login-visual" aria-label="SBG E-Procurement">
+      <canvas id="facet-canvas" aria-hidden="true"></canvas>
+      <a class="brand-lockup visual-brand" href="#" aria-label="SBG E-Procurement home">
+        <span class="brand-mark"><img src="assets/cropped-favicon.png" alt="Safwan Bashundhara Global emblem"></span>
+        <span><span class="brand-name">SBG E-Procurement</span><span class="brand-caption">Inspired by life</span></span>
+      </a>
+      <div class="visual-content">
+        <h1>One unified portal for global operations.</h1>
+        <p>Sign in with your organization credentials to access internal workflows, partner resources, and enterprise reporting.</p>
+      </div>
+      <footer class="visual-footer"><span>© 2026 Safwan Bashundhara Global</span><span>Enterprise Identity</span></footer>
+    </section>
+    <section class="login-panel">
+      <div class="login-watermark" aria-hidden="true"><img src="assets/cropped-favicon.png" alt=""></div>
+      <div class="login-box">
+        <article class="login-card">
+          <div class="login-company-logo"><img src="assets/sbg-logo.png" alt="Safwan Bashundhara Global — Inspired by life"></div>
+          <header class="login-card-heading">
+            <h2>Sign in to your account</h2>
+            <p>Enter your user account and password to continue.</p>
+          </header>
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="username">User account</label>
+              <div class="input-wrap"><svg class="icon"><use href="#i-person"></use></svg><input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your user account" required aria-describedby="username-error"></div>
+              <div class="field-error" id="username-error" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="input-wrap"><svg class="icon"><use href="#i-lock"></use></svg><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required aria-describedby="password-error"><button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg class="icon"><use href="#i-eye"></use></svg></button></div>
+              <div class="field-error" id="password-error" aria-live="polite"></div>
+            </div>
+            <div class="login-options">
+              <label class="check-label"><input id="remember" type="checkbox">Keep me signed in</label>
+            </div>
+            <button class="primary-btn login-submit" type="submit"><span>Sign in</span></button>
+            <div class="login-status" id="login-status" role="status" aria-live="polite"></div>
+          </form>
+        </article>
+        <p class="login-support">Need access? Contact <button class="text-button" id="support-link" type="button">IT Support Desk</button></p>
+      </div>
+    </section>
+  </main>
+
+  <main id="app-screen" class="app-screen" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="open-drawer" type="button" aria-label="Toggle navigation sidebar" aria-expanded="false" aria-controls="navigation-drawer"><svg class="icon"><use href="#i-menu"></use></svg></button>
+        <a class="brand-lockup topbar-wordmark" href="#dashboard" aria-label="SBG E-Procurement dashboard">
+          <img src="assets/sbg-logo.png" alt="Safwan Bashundhara Global — Inspired by life">
+        </a>
+        <span class="topbar-product">SBG E-Procurement</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="user-chip" id="profile-button" type="button" aria-label="Sign out">
+          <span class="avatar" id="top-avatar">SB</span>
+          <span class="user-details"><span class="user-name" id="top-user-name">Arif Rahman</span><span class="user-role">Procurement Lead</span></span>
+        </button>
+      </div>
+    </header>
+    <div class="workspace" id="workspace"></div>
+  </main>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="nav-drawer" id="navigation-drawer" aria-label="Primary navigation" aria-hidden="true" inert>
+    <div class="drawer-header">
+      <div><h2 class="drawer-title">Modules</h2><div class="drawer-subtitle">Procurement modules</div></div>
+      <button class="icon-btn" id="close-drawer" type="button" aria-label="Close navigation menu"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <nav class="drawer-scroll" id="navigation-groups"></nav>
+    <div class="drawer-footer"><span class="drawer-brand-icon"><img src="assets/cropped-favicon.png" alt=""></span><div class="drawer-user"><span class="user-name">E-Procurement</span><span class="user-role">Enterprise Portal</span></div><button class="logout-btn" id="logout-button" type="button" aria-label="Sign out"><svg class="icon"><use href="#i-logout"></use></svg></button></div>
+  </aside>
+
+  <div class="modal-layer" id="record-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-header"><div><h2 id="modal-title">Create record</h2><p id="modal-description">Add a new item to this workspace.</p></div><button class="icon-btn" id="modal-close" type="button" aria-label="Close dialog"><svg class="icon"><use href="#i-close"></use></svg></button></header>
+      <form id="record-form">
+        <div class="field"><label for="record-title">Name / description</label><input id="record-title" name="title" required placeholder="Enter a clear title"></div>
+        <div class="field"><label for="record-reference">Reference number</label><input id="record-reference" name="reference" placeholder="Auto-generated if left blank"></div>
+        <div class="field"><label for="record-owner">Owner</label><input id="record-owner" name="owner" required placeholder="Person or team"></div>
+        <div class="field"><label for="record-status">Status</label><select id="record-status" name="status"><option>Draft</option><option>Pending</option><option>In review</option><option>Approved</option></select></div>
+        <div class="modal-actions"><button class="outline-btn" id="modal-cancel" type="button">Cancel</button><button class="primary-btn" type="submit"><svg class="icon"><use href="#i-check"></use></svg>Save record</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"></use></svg><span id="toast-message"></span></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const modules = [
+        { name: "Budget", icon: "i-chart", pages: ["Material ", "Service ", "Others"] },
+        { name: "Purchase Requisition", icon: "i-clipboard", pages: ["Material PR ", "Service PR "] },
+        { name: "Work Order", icon: "i-file", pages: ["Purchase Order"] },
+        { name: "Inventory", icon: "i-box", pages: ["Paid GRN", "Unpaid GRN", "Issue Inventory"] },
+        { name: "Tendering", icon: "i-receipt", pages: ["Tender Document", "Expression of Interest", "Contractor Response", "Float Tender", "Tender Opening Form", "Tender Receipt", "Rate Comparison / CS", "Tender Link to WO"] },
+        { name: "Payment", icon: "i-wallet", pages: ["Advance", "Interim IPC", "Labour Payment", "Site Activity"] },
+        { name: "Approvals", icon: "i-shield", pages: ["PR Approvals", "PO/WO Approvals", "MBook Approvals", "CS Approval", "Payment Approval", "Vendor Enlistment"] },
+        {name: "Report", icon: "i-clipboard", pages: ["All reports"] }
+      ];
+      const pageInfo = {
+        "Material page": ["Material budget lines and committed spend.", "Track quantities, rates and approved material allocations."],
+        "Service page": ["Service budget lines and committed spend.", "Review service scopes, budget owners and allocation status."],
+        "Others": ["Other project budget requests.", "Manage budget items that do not belong to material or service categories."],
+        "Material PR page": ["Material purchase requisitions.", "Review requested materials, quantities and delivery needs."],
+        "Service PR page": ["Service purchase requisitions.", "Track scopes of work from initial request through approval."],
+        "Purchase Order": ["Purchase order register.", "Review supplier orders, delivery schedules and commitments."],
+        "Paid GRN": ["Paid goods received notes.", "Browse received goods that have completed payment processing."],
+        "Unpaid GRN": ["Unpaid goods received notes.", "Follow up received goods awaiting payment."],
+        "Issue Inventory": ["Inventory issue register.", "Track materials issued to project sites and requesting teams."],
+        "Tender Document": ["Tender document register.", "Prepare and manage procurement packages ready for tender."],
+        "Expression of Interest": ["Expression of interest submissions.", "Review market interest and participating organizations."],
+        "Contractor Response": ["Contractor response register.", "Keep contractor submissions and clarifications together."],
+        "Float Tender": ["Floated tender opportunities.", "Track tender invitations currently available to contractors."],
+        "Tender Opening Form": ["Tender opening records.", "Record opening details and attendees for each tender."],
+        "Tender Receipt": ["Tender receipt register.", "Track submissions as bids are received."],
+        "Rate Comparison / CS": ["Rate comparison and comparative statements.", "Compare submitted rates and document commercial evaluations."],
+        "Tender Link to WO": ["Tender-to-work-order links.", "Follow awarded tenders into their related work orders."],
+        "Advance": ["Advance payment requests.", "Track advance requests and their supporting documentation."],
+        "Interim IPC": ["Interim payment certificates.", "Review interim contractor certificates and payment progress."],
+        "Labour Payment": ["Labour payment register.", "Track site labour payment requests and processing status."],
+        "Site Activity": ["Site activity payment records.", "Connect site progress and activities with payment milestones."],
+        "PR Approvals": ["Purchase requisition approvals.", "Review pending requisitions and move them through the approval workflow."],
+        "PO/WO Approvals": ["Purchase and work order approvals.", "Review commercial commitments before orders are released."],
+        "MBook Approvals": ["Measurement book approvals.", "Review recorded measurements and certification requests."],
+        "CS Approval": ["Comparative statement approvals.", "Review tender comparisons before a supplier is selected."],
+        "Payment Approval": ["Payment approval queue.", "Review payment packages and supporting records."],
+        "Vendor Enlistment": ["Vendor enlistment requests.", "Review vendor applications and onboarding documentation."]
+      };
+      const data = {
+        dashboard: [
+          ["PO-2026-0148", "Meghna Plant · Steel reinforcement", "Nadia Rahman", "In review"],
+          ["PR-2026-0281", "Gazipur Hub · Electrical supplies", "Rafiq Hasan", "Pending"],
+          ["WO-2026-0063", "Chittagong Port · Civil works", "Maya Sultana", "Approved"],
+          ["GRN-2026-0194", "Sylhet Depot · Cement delivery", "Tanvir Islam", "Pending"]
+        ],
+        "Material page": [["BUD-M-047", "Structural steel", "Meghna Plant", "Approved"], ["BUD-M-053", "Ready-mix concrete", "Gazipur Hub", "In review"], ["BUD-M-061", "Electrical cable", "Chittagong Port", "Pending"]],
+        "Service page": [["BUD-S-018", "Equipment maintenance", "Sylhet Depot", "Approved"], ["BUD-S-024", "Security services", "Dhaka HQ", "In review"], ["BUD-S-031", "Site survey", "Meghna Plant", "Pending"]],
+        "Others": [["BUD-O-011", "Environmental assessment", "Chittagong Port", "In review"], ["BUD-O-017", "Project contingencies", "Gazipur Hub", "Pending"]],
+        "Material PR page": [["PR-2026-0281", "Electrical supplies", "Rafiq Hasan", "Pending"], ["PR-2026-0274", "Steel reinforcement", "Nadia Rahman", "In review"], ["PR-2026-0269", "PPE and safety equipment", "Maya Sultana", "Approved"]],
+        "Service PR page": [["PR-2026-0257", "Equipment maintenance", "Tanvir Islam", "In review"], ["PR-2026-0250", "Geotechnical survey", "Nadia Rahman", "Pending"]],
+        "Purchase Order": [["PO-2026-0148", "Steel reinforcement · Delta Traders", "Meghna Plant", "In review"], ["PO-2026-0142", "Electrical supplies · Powerline Ltd", "Gazipur Hub", "Approved"], ["PO-2026-0136", "Cement · Eastern Materials", "Sylhet Depot", "Pending"]],
+        "Paid GRN": [["GRN-2026-0189", "Cement · Eastern Materials", "Sylhet Depot", "Paid"], ["GRN-2026-0174", "Cable · Powerline Ltd", "Gazipur Hub", "Paid"]],
+        "Unpaid GRN": [["GRN-2026-0194", "Cement delivery · Eastern Materials", "Sylhet Depot", "Pending"], ["GRN-2026-0191", "Steel bars · Delta Traders", "Meghna Plant", "In review"]],
+        "Issue Inventory": [["ISS-2026-0128", "Safety equipment · 120 units", "Chittagong Port", "Approved"], ["ISS-2026-0122", "Electrical cable · 800 m", "Gazipur Hub", "Pending"]],
+        "Tender Document": [["TD-2026-0042", "Road improvement package", "Meghna Plant", "In review"], ["TD-2026-0038", "Power distribution upgrade", "Gazipur Hub", "Draft"]],
+        "Expression of Interest": [["EOI-2026-0018", "Port access road project", "Northstar Builders", "In review"], ["EOI-2026-0014", "Warehouse expansion", "Atlas Engineering", "Pending"]],
+        "Contractor Response": [["CR-2026-0071", "Road improvement package", "Northstar Builders", "Pending"], ["CR-2026-0068", "Drainage renewal", "Delta Construction", "In review"]],
+        "Float Tender": [["FT-2026-0019", "Cold storage expansion", "Dhaka HQ", "In review"], ["FT-2026-0016", "Site power infrastructure", "Sylhet Depot", "Pending"]],
+        "Tender Opening Form": [["TOF-2026-0011", "Road improvement package", "Meghna Plant", "Approved"], ["TOF-2026-0009", "Power distribution upgrade", "Gazipur Hub", "Pending"]],
+        "Tender Receipt": [["TR-2026-0034", "Port access road project", "Atlas Engineering", "Pending"], ["TR-2026-0031", "Warehouse expansion", "Northstar Builders", "In review"]],
+        "Rate Comparison / CS": [["CS-2026-0018", "Road improvement package", "Procurement team", "In review"], ["CS-2026-0015", "Warehouse expansion", "Finance team", "Pending"]],
+        "Tender Link to WO": [["TL-2026-0010", "Road improvement → WO-0063", "Meghna Plant", "Approved"], ["TL-2026-0007", "Site drainage → WO-0059", "Sylhet Depot", "In review"]],
+        "Advance": [["ADV-2026-0084", "Mobilization advance · WO-0063", "Delta Construction", "In review"], ["ADV-2026-0080", "Equipment advance · PO-0142", "Powerline Ltd", "Pending"]],
+        "Interim IPC": [["IPC-2026-0102", "Interim certificate no. 4", "Delta Construction", "Pending"], ["IPC-2026-0097", "Interim certificate no. 2", "Atlas Engineering", "In review"]],
+        "Labour Payment": [["LP-2026-0048", "Site workforce · week 24", "Meghna Plant", "Pending"], ["LP-2026-0044", "Site workforce · week 23", "Gazipur Hub", "Approved"]],
+        "Site Activity": [["SA-2026-0112", "Foundation completion · phase 2", "Chittagong Port", "In review"], ["SA-2026-0107", "Warehouse structure · milestone 3", "Sylhet Depot", "Approved"]],
+        "PR Approvals": [["PR-2026-0281", "Electrical supplies", "Rafiq Hasan", "Pending"], ["PR-2026-0274", "Steel reinforcement", "Nadia Rahman", "In review"]],
+        "PO/WO Approvals": [["PO-2026-0148", "Steel reinforcement · Delta Traders", "Nadia Rahman", "In review"], ["WO-2026-0063", "Civil works · phase 2", "Maya Sultana", "Pending"]],
+        "MBook Approvals": [["MB-2026-0077", "Foundation measurements", "Meghna Plant", "Pending"], ["MB-2026-0072", "Drainage works · block C", "Sylhet Depot", "In review"]],
+        "CS Approval": [["CS-2026-0018", "Road improvement package", "Finance team", "In review"], ["CS-2026-0015", "Warehouse expansion", "Procurement team", "Pending"]],
+        "Payment Approval": [["PAY-2026-0208", "Interim certificate no. 4", "Delta Construction", "Pending"], ["PAY-2026-0201", "Cement delivery · GRN-0194", "Eastern Materials", "In review"]],
+        "Vendor Enlistment": [["VEN-2026-0061", "Atlas Engineering Ltd.", "Vendor desk", "In review"], ["VEN-2026-0058", "Northstar Builders", "Vendor desk", "Pending"]]
+      };
+      const icons = {
+        "Budget": "i-chart", "Purchase Requisition": "i-clipboard", "Work Order": "i-file",
+        "Inventory": "i-box", "Tendering": "i-receipt", "Payment": "i-wallet", "Approvals": "i-shield"
+      };
+      const state = { page: "Dashboard", expanded: "", search: "", filter: "All statuses" };
+      const loginScreen = document.getElementById("login-screen");
+      const appScreen = document.getElementById("app-screen");
+      const workspace = document.getElementById("workspace");
+      const drawer = document.getElementById("navigation-drawer");
+      const drawerScrim = document.getElementById("drawer-scrim");
+      const navGroups = document.getElementById("navigation-groups");
+      const modal = document.getElementById("record-modal");
+      let toastTimer;
+      let viewportDesktop = window.innerWidth >= 701;
+
+      function icon(name, extraClass) {
+        return '<svg class="icon' + (extraClass ? " " + extraClass : "") + '" aria-hidden="true"><use href="#' + name + '"></use></svg>';
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toast-message").textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2800);
+      }
+
+      function getUser() {
+        return sessionStorage.getItem("sbg-user") || localStorage.getItem("sbg-user") || "";
+      }
+
+      function setSignedIn(user, remember) {
+        sessionStorage.removeItem("sbg-user");
+        localStorage.removeItem("sbg-user");
+        (remember ? localStorage : sessionStorage).setItem("sbg-user", user);
+      }
+
+      function setUserLabels(user) {
+        const display = user || "SBG User";
+        const initials = display.split(/[\s._@-]+/).filter(Boolean).slice(0, 2).map(function (part) { return part[0].toUpperCase(); }).join("") || "SB";
+        document.getElementById("top-user-name").textContent = display;
+        document.getElementById("top-avatar").textContent = initials;
+      }
+
+      function signIn(user) {
+        setUserLabels(user);
+        loginScreen.hidden = true;
+        appScreen.hidden = false;
+        state.page = "Dashboard";
+        renderPage();
+        initializeSidebar();
+      }
+
+      function signOut() {
+        sessionStorage.removeItem("sbg-user");
+        localStorage.removeItem("sbg-user");
+        closeDrawer(true);
+        appScreen.hidden = true;
+        loginScreen.hidden = false;
+        document.getElementById("password").value = "";
+        document.getElementById("username").focus();
+      }
+
+      function renderNav() {
+        navGroups.innerHTML = modules.map(function (module) {
+          const expanded = state.expanded === module.name;
+          const active = expanded || (state.page === "Dashboard" && module.name === "Budget");
+          const children = module.pages.map(function (page) {
+            return '<button class="nav-child' + (state.page === page ? " active" : "") + '" type="button" data-page="' + escapeHtml(page) + '" aria-current="' + (state.page === page ? "page" : "false") + '">' + escapeHtml(page) + '</button>';
+          }).join("");
+          return '<section class="nav-group"><button class="nav-group-button' + (active ? " active" : "") + '" type="button" data-group="' + escapeHtml(module.name) + '" aria-expanded="' + expanded + '">'
+            + icon(module.icon) + '<span class="nav-group-label">' + escapeHtml(module.name) + '</span>' + icon("i-chevron", "chevron") + '</button>'
+            + (expanded ? '<div class="nav-children">' + children + '</div>' : "") + '</section>';
+        }).join("");
+      }
+
+      function openDrawer() {
+        renderNav();
+        if (window.innerWidth >= 701) {
+          const opening = !drawer.classList.contains("open");
+          drawer.classList.toggle("open", opening);
+          drawerScrim.hidden = true;
+          drawer.setAttribute("aria-hidden", String(!opening));
+          if (opening) {
+            drawer.removeAttribute("inert");
+            appScreen.classList.remove("sidebar-collapsed");
+          } else {
+            drawer.setAttribute("inert", "");
+            appScreen.classList.add("sidebar-collapsed");
+          }
+          document.getElementById("open-drawer").setAttribute("aria-expanded", String(opening));
+          return;
+        }
+        drawerScrim.hidden = false;
+        requestAnimationFrame(function () {
+          drawerScrim.classList.add("open");
+          drawer.classList.add("open");
+        });
+        drawer.removeAttribute("inert");
+        drawer.setAttribute("aria-hidden", "false");
+        document.getElementById("open-drawer").setAttribute("aria-expanded", "true");
+        document.getElementById("close-drawer").focus();
+      }
+
+      function initializeSidebar() {
+        const desktop = window.innerWidth >= 701;
+        drawerScrim.hidden = true;
+        drawerScrim.classList.remove("open");
+        drawer.classList.toggle("open", desktop);
+        drawer.setAttribute("aria-hidden", String(!desktop));
+        document.getElementById("open-drawer").setAttribute("aria-expanded", String(desktop));
+        if (desktop) {
+          drawer.removeAttribute("inert");
+          appScreen.classList.remove("sidebar-collapsed");
+        } else {
+          drawer.setAttribute("inert", "");
+          appScreen.classList.remove("sidebar-collapsed");
+        }
+      }
+
+      function closeDrawer(force) {
+        if (window.innerWidth >= 701 && !force) return;
+        if (!appScreen.hidden) document.getElementById("open-drawer").focus();
+        drawer.classList.remove("open");
+        drawerScrim.classList.remove("open");
+        drawer.setAttribute("inert", "");
+        drawer.setAttribute("aria-hidden", "true");
+        document.getElementById("open-drawer").setAttribute("aria-expanded", "false");
+        window.setTimeout(function () {
+          if (!drawer.classList.contains("open")) drawerScrim.hidden = true;
+        }, 240);
+      }
+
+      function localRows(page) {
+        try {
+          return JSON.parse(localStorage.getItem("sbg-records:" + page) || "null") || data[page] || [];
+        } catch (error) {
+          console.error("Could not read saved records for " + page, error);
+          return data[page] || [];
+        }
+      }
+
+      function statusClass(status) {
+        const normalized = status.toLowerCase().replace(/\s+/g, "-");
+        return ["pending", "in-review", "draft", "rejected", "overdue"].indexOf(normalized) >= 0 ? normalized : "";
+      }
+
+      function renderRows(page) {
+        const rows = localRows(page).filter(function (row) {
+          const matchSearch = !state.search || row.join(" ").toLowerCase().includes(state.search.toLowerCase());
+          const matchFilter = state.filter === "All statuses" || row[3].toLowerCase() === state.filter.toLowerCase();
+          return matchSearch && matchFilter;
+        });
+        if (!rows.length) return '<tr><td class="table-empty" colspan="4">No matching records. Try another search or add a new record.</td></tr>';
+        return rows.map(function (row) {
+          return "<tr><td>" + escapeHtml(row[0]) + "</td><td>" + escapeHtml(row[1]) + "</td><td>" + escapeHtml(row[2]) + '</td><td><span class="status ' + statusClass(row[3]) + '">' + escapeHtml(row[3]) + "</span></td></tr>";
+        }).join("");
+      }
+
+      function renderTable(page) {
+        const rows = localRows(page);
+        return '<section class="table-panel"><header class="table-toolbar"><h2>Records <span class="muted" style="font-size:12px;font-weight:400">(' + rows.length + ')</span></h2><div class="table-controls"><label class="search-field">' + icon("i-search") + '<input id="table-search" type="search" aria-label="Search records" placeholder="Search records..." value="' + escapeHtml(state.search) + '"></label><select id="status-filter" aria-label="Filter by status"><option' + (state.filter === "All statuses" ? " selected" : "") + '>All statuses</option><option' + (state.filter === "Pending" ? " selected" : "") + '>Pending</option><option' + (state.filter === "In review" ? " selected" : "") + '>In review</option><option' + (state.filter === "Approved" ? " selected" : "") + '>Approved</option><option' + (state.filter === "Draft" ? " selected" : "") + '>Draft</option><option' + (state.filter === "Paid" ? " selected" : "") + '>Paid</option></select></div></header>'
+          + '<div class="table-scroll"><table class="data-table"><thead><tr><th>Reference</th><th>Description</th><th>Owner / project</th><th>Status</th></tr></thead><tbody id="record-rows">' + renderRows(page) + '</tbody></table></div>'
+          + '<footer class="table-footer"><span>Showing ' + rows.length + ' record' + (rows.length === 1 ? "" : "s") + '</span><span>Updated just now</span></footer></section>';
+      }
+
+      function dashboardMarkup() {
+        return '<div class="page-heading dashboard-heading"><div class="dashboard-summary"><h1>Procurement &amp; Project Overview</h1><p>Consolidated cost tracking, purchase requisitions, contractor aging, and material flow across active sites.</p></div><span class="dashboard-date">' + icon("i-clock") + 'Q2 FY 2026 · Live Summary</span></div>'
+          + '<section class="dashboard-grid" aria-label="Dashboard analytics">'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Project Cost Summary Report</h2><p>Budget Amount vs. Paid Amount (in USD Millions)</p></div><span class="chart-badge">72.4% Disbursed</span></header><div class="chart-wrap"><canvas id="projectCostChart" aria-label="Bar chart comparing budget and paid amounts across projects"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Open PR vs. Close PR</h2><p>Monthly purchase requisition volume trend</p></div><span class="chart-badge muted-badge">184 Closed / Dec</span></header><div class="chart-wrap"><canvas id="prTrendChart" aria-label="Line chart comparing open and closed purchase requisitions"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Contractor Payment Aging</h2><p>Share of pending contractor invoices by aging bracket (%)</p></div><span class="chart-badge muted-badge">100% Total Payables</span></header><div class="chart-wrap"><canvas id="agingChart" aria-label="Horizontal bar chart showing contractor payment aging"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Ordered vs. Received vs. Consumed</h2><p>Current inventory lifecycle distribution (Metric Tons)</p></div><span class="chart-badge">12,450 MT Total</span></header><div class="chart-wrap"><canvas id="materialChart" aria-label="Doughnut chart comparing material ordered, received, and consumed"></canvas></div></article>'
+          + '</section>';
+      }
+
+      let dashboardCharts = [];
+
+      function renderDashboardCharts() {
+        dashboardCharts.forEach(function (chart) { chart.destroy(); });
+        dashboardCharts = [];
+        if (typeof Chart === "undefined") {
+          document.querySelectorAll(".chart-wrap").forEach(function (container) {
+            container.innerHTML = '<p class="chart-error" role="status">Charts could not load. Check your internet connection and reload.</p>';
+          });
+          console.error("Chart.js did not load; dashboard charts are unavailable.");
+          return;
+        }
+
+        Chart.defaults.font.family = '"Instrument Sans", sans-serif';
+        Chart.defaults.color = "#404849";
+        const legendOptions = { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } };
+        const gridColor = "#e7e8e8";
+        dashboardCharts.push(new Chart(document.getElementById("projectCostChart"), {
+          type: "bar",
+          data: {
+            labels: ["Meghna Plant", "Gazipur Hub", "Chittagong Port", "Sylhet Depot", "Dhaka HQ"],
+            datasets: [
+              { label: "Budget Amount ($M)", data: [14.5, 11.2, 16.8, 8.4, 9.6], backgroundColor: "#0d5257", borderRadius: 5, barPercentage: .72, categoryPercentage: .65 },
+              { label: "Paid Amount ($M)", data: [11.2, 8.9, 10.4, 6.8, 6.5], backgroundColor: "#f59e0b", borderRadius: 5, barPercentage: .72, categoryPercentage: .65 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: legendOptions },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: function (value) { return "$" + value + "M"; } } },
+              x: { grid: { display: false } }
+            }
+          }
+        }));
+        dashboardCharts.push(new Chart(document.getElementById("prTrendChart"), {
+          type: "line",
+          data: {
+            labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            datasets: [
+              { label: "Open PR", data: [68, 74, 62, 85, 79, 58], borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#0284c7", pointRadius: 3.5 },
+              { label: "Close PR", data: [112, 128, 135, 149, 166, 184], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#10b981", pointRadius: 3.5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: legendOptions },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor } },
+              x: { grid: { display: false } }
+            }
+          }
+        }));
+        dashboardCharts.push(new Chart(document.getElementById("agingChart"), {
+          type: "bar",
+          data: {
+            labels: ["0–30 Days", "31–60 Days", "61–90 Days", "90+ Days"],
+            datasets: [{ label: "Share of Invoices (%)", data: [48, 27, 16, 9], backgroundColor: ["#0d9488", "#0284c7", "#f59e0b", "#e11d48"], borderRadius: 5, barThickness: 25 }]
+          },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: function (context) { return " " + context.parsed.x + "% of pending payments"; } } }
+            },
+            scales: {
+              x: { beginAtZero: true, max: 60, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "%"; } } },
+              y: { grid: { display: false } }
+            }
+          }
+        }));
+        dashboardCharts.push(new Chart(document.getElementById("materialChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Ordered", "Received", "Consumed"],
+            datasets: [{ data: [4800, 4150, 3500], backgroundColor: ["#0284c7", "#10b981", "#f59e0b"], borderColor: "#fff", borderWidth: 3, hoverOffset: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, cutout: "64%",
+            plugins: {
+              legend: { position: "right", labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
+              tooltip: { callbacks: { label: function (context) { return " " + context.label + ": " + context.raw.toLocaleString() + " MT"; } } }
+            }
+          }
+        }));
+      }
+
+      function stat(label, value, trend, foot, iconName, color) {
+        return '<article class="stat-card"><div class="stat-top"><span class="stat-label">' + label + '</span><span class="stat-icon ' + color + '">' + icon(iconName) + '</span></div><div class="stat-value">' + value + '<span class="stat-trend">' + trend + '</span></div><div class="stat-foot">' + foot + '</div></article>';
+      }
+
+      function approval(iconName, title, subtitle, count) {
+        return '<div class="approval-row"><span class="approval-symbol">' + icon(iconName) + '</span><div><div class="approval-title">' + title + '</div><div class="approval-subtitle">' + subtitle + '</div></div><span class="count-badge">' + count + '</span></div>';
+      }
+
+      function activity(person, action, meta) {
+        return '<div class="activity-item"><span class="activity-mark"></span><div><div class="activity-copy"><strong>' + person + '</strong> ' + action + '</div><div class="activity-time">' + meta + '</div></div></div>';
+      }
+
+      function renderDashboard() {
+        workspace.innerHTML = dashboardMarkup();
+        renderDashboardCharts();
+      }
+
+      function moduleNameFor(page) {
+        const module = modules.find(function (item) { return item.pages.indexOf(page) >= 0; });
+        return module ? module.name : "Dashboard";
+      }
+
+      function renderModule() {
+        const info = pageInfo[state.page] || ["Procurement workspace", "Manage records and workflow updates."];
+        const groupName = moduleNameFor(state.page);
+        const rows = localRows(state.page);
+        const pending = rows.filter(function (row) { return ["pending", "in review"].indexOf(row[3].toLowerCase()) >= 0; }).length;
+        const approved = rows.filter(function (row) { return row[3].toLowerCase() === "approved" || row[3].toLowerCase() === "paid"; }).length;
+        const pageTitle = state.page;
+        workspace.innerHTML = '<div class="breadcrumbs"><span>Workspace</span>' + icon("i-chevron") + '<span>' + escapeHtml(groupName) + '</span>' + icon("i-chevron") + '<strong style="color:#42605c;font-weight:600">' + escapeHtml(pageTitle) + '</strong></div>'
+          + '<div class="page-heading"><div class="module-summary"><div class="eyebrow">' + escapeHtml(groupName) + '</div><h1>' + escapeHtml(pageTitle) + '</h1><p>' + escapeHtml(info[0]) + '</p></div><div class="heading-actions"><button class="outline-btn" id="export-records" type="button">' + icon("i-download") + 'Export</button><button class="primary-btn" id="new-record" type="button">' + icon("i-plus") + 'New record</button></div></div>'
+          + '<section class="module-callout"><span class="stat-icon">' + icon(icons[groupName] || "i-file") + '</span><div><strong>' + escapeHtml(info[0]) + '</strong><p>' + escapeHtml(info[1]) + '</p></div></section>'
+          + '<section class="module-stats"><article class="mini-stat"><span>Total records</span><strong id="total-count">' + rows.length + '</strong></article><article class="mini-stat"><span>Awaiting action</span><strong>' + pending + '</strong></article><article class="mini-stat"><span>Completed</span><strong>' + approved + '</strong></article></section>'
+          + renderTable(pageTitle);
+        document.getElementById("new-record").addEventListener("click", function () { openRecordModal(pageTitle); });
+        document.getElementById("export-records").addEventListener("click", function () { exportPage(pageTitle); });
+        document.getElementById("table-search").addEventListener("input", function (event) {
+          state.search = event.target.value;
+          updateRows(pageTitle);
+        });
+        document.getElementById("status-filter").addEventListener("change", function (event) {
+          state.filter = event.target.value;
+          updateRows(pageTitle);
+        });
+      }
+
+      function updateRows(page) {
+        const body = document.getElementById("record-rows");
+        if (!body) return;
+        body.innerHTML = renderRows(page);
+        const shown = body.querySelector(".table-empty") ? 0 : body.querySelectorAll("tr").length;
+        const countLabel = document.querySelector(".table-footer span:first-child");
+        if (countLabel) countLabel.textContent = "Showing " + shown + " record" + (shown === 1 ? "" : "s");
+      }
+
+      function renderPage() {
+        state.search = "";
+        state.filter = "All statuses";
+        if (state.page === "Dashboard") {
+          renderDashboard();
+        } else {
+          dashboardCharts.forEach(function (chart) { chart.destroy(); });
+          dashboardCharts = [];
+          renderModule();
+        }
+        renderNav();
+      }
+
+      function navigateTo(page) {
+        state.page = page;
+        state.expanded = moduleNameFor(page);
+        closeDrawer();
+        renderPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function openRecordModal(page) {
+        document.getElementById("modal-title").textContent = "New " + page.toLowerCase() + " record";
+        document.getElementById("modal-description").textContent = "Add an item to the " + page + " register.";
+        document.getElementById("record-form").dataset.page = page;
+        modal.hidden = false;
+        document.getElementById("record-title").focus();
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.getElementById("record-form").reset();
+      }
+
+      function exportPage(page) {
+        const rows = localRows(page);
+        const csvRows = [["Reference", "Description", "Owner / project", "Status"]].concat(rows);
+        const csv = csvRows.map(function (row) { return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+        downloadCsv(page.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-records.csv", csv);
+      }
+
+      function downloadCsv(filename, content) {
+        const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("Your CSV export is ready.");
+      }
+
+      document.getElementById("login-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const userInput = document.getElementById("username");
+        const passInput = document.getElementById("password");
+        const userError = document.getElementById("username-error");
+        const passError = document.getElementById("password-error");
+        const status = document.getElementById("login-status");
+        const validUser = userInput.value.trim().length > 0;
+        const validPass = passInput.value.length > 0;
+        userInput.setAttribute("aria-invalid", String(!validUser));
+        passInput.setAttribute("aria-invalid", String(!validPass));
+        userError.textContent = validUser ? "" : "Enter your user account.";
+        passError.textContent = validPass ? "" : "Enter your password.";
+        status.textContent = "";
+        if (!validUser || !validPass) {
+          (!validUser ? userInput : passInput).focus();
+          return;
+        }
+        setSignedIn(userInput.value.trim(), document.getElementById("remember").checked);
+        signIn(userInput.value.trim());
+      });
+
+      document.getElementById("password-toggle").addEventListener("click", function () {
+        const input = document.getElementById("password");
+        const showing = input.type === "password";
+        input.type = showing ? "text" : "password";
+        this.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+        this.setAttribute("aria-pressed", String(showing));
+        this.innerHTML = icon(showing ? "i-eye-off" : "i-eye");
+      });
+
+      document.getElementById("support-link").addEventListener("click", function () {
+        document.getElementById("login-status").textContent = "Contact your organization’s IT Support Desk for access assistance.";
+      });
+
+      document.getElementById("open-drawer").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+      drawerScrim.addEventListener("click", closeDrawer);
+      document.querySelector(".topbar .brand-lockup").addEventListener("click", function (event) {
+        event.preventDefault();
+        navigateTo("Dashboard");
+      });
+      document.getElementById("profile-button").addEventListener("click", signOut);
+      document.getElementById("logout-button").addEventListener("click", signOut);
+      window.addEventListener("resize", function () {
+        const nextDesktop = window.innerWidth >= 701;
+        if (nextDesktop !== viewportDesktop && !appScreen.hidden) initializeSidebar();
+        viewportDesktop = nextDesktop;
+      });
+      navGroups.addEventListener("click", function (event) {
+        const groupButton = event.target.closest("[data-group]");
+        if (groupButton) {
+          const group = groupButton.dataset.group;
+          state.expanded = state.expanded === group ? "" : group;
+          renderNav();
+          const nextButton = navGroups.querySelector('[data-group="' + CSS.escape(group) + '"]');
+          if (nextButton) nextButton.focus();
+          return;
+        }
+        const pageButton = event.target.closest("[data-page]");
+        if (pageButton) navigateTo(pageButton.dataset.page);
+      });
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      document.getElementById("modal-cancel").addEventListener("click", closeModal);
+      modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          if (!modal.hidden) closeModal();
+          else if (drawer.classList.contains("open")) {
+            closeDrawer();
+            document.getElementById("open-drawer").focus();
+          }
+        }
+      });
+      document.getElementById("record-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const page = form.dataset.page;
+        const formData = new FormData(form);
+        const rows = localRows(page);
+        const reference = String(formData.get("reference") || "").trim() || page.toUpperCase().replace(/[^A-Z0-9]+/g, "-").slice(0, 8) + "-" + String(Date.now()).slice(-5);
+        rows.unshift([reference, String(formData.get("title")).trim(), String(formData.get("owner")).trim(), String(formData.get("status"))]);
+        try {
+          localStorage.setItem("sbg-records:" + page, JSON.stringify(rows));
+        } catch (error) {
+          console.error("Could not save this record in local storage.", error);
+          showToast("Could not save this record in this browser.");
+          return;
+        }
+        closeModal();
+        renderPage();
+        showToast("Record added to " + page + ".");
+      });
+
+      const savedUser = getUser();
+      if (savedUser) signIn(savedUser);
+
+      // Lightweight browser-native faceted drift: pointer position subtly offsets translucent tile vertices.
+      (function initFacetDrift() {
+        const canvas = document.getElementById("facet-canvas");
+        const context = canvas.getContext("2d");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const pointer = { x: -1000, y: -1000 };
+        let width = 0;
+        let height = 0;
+        let frame = 0;
+        let start = performance.now();
+
+        function resize() {
+          const bounds = canvas.getBoundingClientRect();
+          const ratio = Math.min(window.devicePixelRatio || 1, 2);
+          width = bounds.width;
+          height = bounds.height;
+          canvas.width = Math.round(width * ratio);
+          canvas.height = Math.round(height * ratio);
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          cancelAnimationFrame(frame);
+          draw(performance.now());
+        }
+
+        function draw(now) {
+          if (!width || !height) return;
+          const time = reducedMotion.matches ? 0 : (now - start) / 1000;
+          const columns = Math.ceil(width / 78);
+          const rows = Math.ceil(height / 78);
+          const stepX = width / columns;
+          const stepY = height / rows;
+          context.clearRect(0, 0, width, height);
+          for (let row = 0; row < rows; row += 1) {
+            for (let column = 0; column < columns; column += 1) {
+              const x = column * stepX;
+              const y = row * stepY;
+              const wave = Math.sin(time * .6 + row * .72 + column * .38) * 4;
+              const drift = Math.cos(time * .48 + column * .6 - row * .3) * 3;
+              const dx = x + stepX / 2 + drift;
+              const dy = y + stepY / 2 + wave;
+              const distance = Math.hypot(dx - pointer.x, dy - pointer.y);
+              const influence = Math.max(0, 1 - distance / 210);
+              const offsetX = influence ? (dx - pointer.x) * influence * .12 : 0;
+              const offsetY = influence ? (dy - pointer.y) * influence * .12 : 0;
+              const midX = dx + offsetX;
+              const midY = dy + offsetY;
+              const shade = .035 + ((row * 7 + column * 11) % 6) * .012 + influence * .065;
+              context.fillStyle = "rgba(227, 249, 242, " + shade.toFixed(3) + ")";
+              context.beginPath();
+              context.moveTo(x, y);
+              context.lineTo(x + stepX, y);
+              context.lineTo(midX, midY);
+              context.closePath();
+              context.fill();
+              context.fillStyle = "rgba(202, 235, 230, " + (shade * .78).toFixed(3) + ")";
+              context.beginPath();
+              context.moveTo(x + stepX, y);
+              context.lineTo(x + stepX, y + stepY);
+              context.lineTo(midX, midY);
+              context.closePath();
+              context.fill();
+              context.fillStyle = "rgba(239, 248, 239, " + (shade * .62).toFixed(3) + ")";
+              context.beginPath();
+              context.moveTo(x + stepX, y + stepY);
+              context.lineTo(x, y + stepY);
+              context.lineTo(midX, midY);
+              context.closePath();
+              context.fill();
+              context.fillStyle = "rgba(166, 217, 210, " + (shade * .55).toFixed(3) + ")";
+              context.beginPath();
+              context.moveTo(x, y + stepY);
+              context.lineTo(x, y);
+              context.lineTo(midX, midY);
+              context.closePath();
+              context.fill();
+            }
+          }
+          if (!reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(draw);
+        }
+
+        canvas.addEventListener("pointermove", function (event) {
+          const bounds = canvas.getBoundingClientRect();
+          pointer.x = event.clientX - bounds.left;
+          pointer.y = event.clientY - bounds.top;
+          if (reducedMotion.matches) draw(performance.now());
+        });
+        canvas.addEventListener("pointerleave", function () { pointer.x = -1000; pointer.y = -1000; });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) cancelAnimationFrame(frame);
+          else if (!reducedMotion.matches) draw(performance.now());
+        });
+        reducedMotion.addEventListener("change", function () {
+          cancelAnimationFrame(frame);
+          if (reducedMotion.matches) draw(performance.now());
+          else draw(performance.now());
+        });
+        window.addEventListener("resize", resize);
+        resize();
+      })();
+    })();
+  </script>
+</body>
+</html>
