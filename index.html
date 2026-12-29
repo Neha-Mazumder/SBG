@@ -358,6 +358,24 @@
     .chart-wrap { position: relative; width: 100%; height: 264px; }
     .chart-wrap.chart-wrap-tall { height: 320px; }
     .chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+    .date-control { position: relative; z-index: 6; flex: 0 0 auto; }
+    .dashboard-date { min-height: 36px; border-color: #bfc8c9; cursor: pointer; font-size: 12px; scroll-margin-top: 78px; }
+    .dashboard-date:hover { border-color: #7d9996; background: #f5f9f8; }
+    .dashboard-date .icon { width: 16px; height: 16px; }
+    .date-popover { position: absolute; z-index: 8; top: calc(100% + 8px); right: 0; width: min(340px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(15,41,58,.16); }
+    .date-popover h2 { margin: 0; color: #213838; font-size: 18px; }
+    .date-popover > p { margin: 5px 0 15px; color: #657474; font-size: 11px; line-height: 1.5; }
+    .date-range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .date-range-fields label, .delay-filter label { display: grid; gap: 6px; color: #526461; font-size: 11px; font-weight: 600; }
+    .date-range-fields input, .delay-filter select { width: 100%; min-width: 0; height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #304544; font-size: 12px; }
+    .date-range-error { min-height: 16px; margin-top: 8px; color: #ad4040; font-size: 11px; }
+    .date-popover-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .date-popover-actions .outline-btn, .date-popover-actions .primary-btn { min-height: 36px; font-size: 11px; }
+    .dashboard-data-note { margin: -12px 0 16px; color: #73827f; font-size: 11px; line-height: 1.45; }
+    .delay-card { grid-column: 1 / -1; }
+    .delay-card .section-heading { align-items: flex-start; }
+    .delay-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 3px 0 14px; }
+    .delay-chart-empty { margin: 35px 0; color: #73827f; text-align: center; font-size: 13px; }
     .app-screen { background: var(--wash); color: var(--ink); transition: background .2s ease, color .2s ease; }
     .theme-toggle { width: 34px !important; height: 34px !important; }
     .dashboard-grid.reveal-ready .dashboard-card { opacity: 0; transform: translateY(14px); }
@@ -389,6 +407,16 @@
     .app-screen[data-theme="dark"] .chart-badge { background: #29444f; color: #d4e9f2; }
     .app-screen[data-theme="dark"] .chart-badge.muted-badge { background: #293735; color: #dce8e6; }
     .app-screen[data-theme="dark"] .dashboard-date { color: #dce8e6; }
+    .app-screen[data-theme="dark"] .dashboard-date:hover { border-color: #55736f; background: #202e2c; }
+    .app-screen[data-theme="dark"] .date-popover { border-color: var(--line); background: #182321; }
+    .app-screen[data-theme="dark"] .date-popover h2 { color: #e8efee; }
+    .app-screen[data-theme="dark"] .date-popover > p,
+    .app-screen[data-theme="dark"] .date-range-fields label,
+    .app-screen[data-theme="dark"] .delay-filter label,
+    .app-screen[data-theme="dark"] .dashboard-data-note,
+    .app-screen[data-theme="dark"] .delay-chart-empty { color: #b7c3c1; }
+    .app-screen[data-theme="dark"] .date-range-fields input,
+    .app-screen[data-theme="dark"] .delay-filter select { border-color: var(--line); background: #202e2c; color: #e8efee; color-scheme: dark; }
     .app-screen[data-theme="dark"] .stat-label,
     .app-screen[data-theme="dark"] .stat-foot,
     .app-screen[data-theme="dark"] .section-heading p,
@@ -709,7 +737,29 @@
         "Budget": "i-chart", "Purchase Requisition": "i-clipboard", "Work Order": "i-file",
         "Inventory": "i-box", "Tendering": "i-receipt", "Payment": "i-wallet", "Approvals": "i-shield"
       };
-      const state = { page: "Dashboard", expanded: "", search: "", filter: "All statuses" };
+      const samplePeriodStart = "2026-07-01";
+      const samplePeriodEnd = "2026-12-31";
+      const samplePeriodDays = (Date.UTC(2026, 11, 31) - Date.UTC(2026, 6, 1)) / 86400000 + 1;
+      const delayProjects = ["Green Valley Residency", "Meghna Plant", "Gazipur Hub", "Chittagong Port"];
+      const delayMaterials = [
+        "BYA Cable 1x1.3 Rm", "BYA Cable 1x1.5m (7-W)", "BYA Cable 1X2 Rm", "Cable BYA 1 x6.0 Rm",
+        'EMT Connector 1/2"', 'EMT Connector 3/4" or 20 mm', "EMT Flexible Conduit Pipe 3/4", 'Flexible Pipe 1"'
+      ];
+      const delayExpectedDays = [7, 10, 8, 14, 5, 6, 9, 12];
+      const delayBaselineDays = [3, 5, 2, 6, 1, 4, 3, 5];
+      const monthlyPr = [
+        { label: "Jul", month: 7, open: 68, closed: 112 },
+        { label: "Aug", month: 8, open: 74, closed: 128 },
+        { label: "Sep", month: 9, open: 62, closed: 135 },
+        { label: "Oct", month: 10, open: 85, closed: 149 },
+        { label: "Nov", month: 11, open: 79, closed: 166 },
+        { label: "Dec", month: 12, open: 58, closed: 184 }
+      ];
+      const state = {
+        page: "Dashboard", expanded: "", search: "", filter: "All statuses",
+        dateStart: samplePeriodStart, dateEnd: samplePeriodEnd,
+        delayProject: delayProjects[0], delayMaterial: ""
+      };
       const loginScreen = document.getElementById("login-screen");
       const appScreen = document.getElementById("app-screen");
       const workspace = document.getElementById("workspace");
@@ -729,6 +779,86 @@
         return String(value).replace(/[&<>"']/g, function (char) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
         });
+      }
+
+      function dateNumber(value) {
+        const parts = value.split("-").map(Number);
+        return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function inclusiveDays(start, end) {
+        return (dateNumber(end) - dateNumber(start)) / 86400000 + 1;
+      }
+
+      function periodShare() {
+        return inclusiveDays(state.dateStart, state.dateEnd) / samplePeriodDays;
+      }
+
+      function monthShare(month) {
+        const monthStart = Date.UTC(2026, month - 1, 1);
+        const monthEnd = Date.UTC(2026, month, 1) - 86400000;
+        const selectedStart = dateNumber(state.dateStart);
+        const selectedEnd = dateNumber(state.dateEnd);
+        const overlapStart = Math.max(monthStart, selectedStart);
+        const overlapEnd = Math.min(monthEnd, selectedEnd);
+        return overlapEnd < overlapStart ? 0 : (overlapEnd - overlapStart) / 86400000 + 1;
+      }
+
+      function formatDateRange() {
+        const formatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+        return formatter.format(new Date(state.dateStart + "T00:00:00Z")) + " – " + formatter.format(new Date(state.dateEnd + "T00:00:00Z"));
+      }
+
+      function getDelayedMaterialRecords() {
+        const records = [];
+        const monthDays = [31, 31, 30, 31, 30, 31];
+        delayProjects.forEach(function (project, projectIndex) {
+          delayMaterials.forEach(function (material, materialIndex) {
+            for (let monthIndex = 0; monthIndex < 6; monthIndex += 1) {
+              const month = monthIndex + 7;
+              const day = (materialIndex * 3 + projectIndex * 5 + monthIndex * 7) % monthDays[monthIndex] + 1;
+              const delayedDays = Math.max(0, delayBaselineDays[materialIndex] + projectIndex + (monthIndex + materialIndex) % 4 - 1);
+              records.push({
+                date: "2026-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"),
+                project: project,
+                material: material,
+                expectedDays: delayExpectedDays[materialIndex] + projectIndex,
+                actualDays: delayExpectedDays[materialIndex] + projectIndex + delayedDays
+              });
+            }
+          });
+        });
+        return records;
+      }
+
+      function getSelectedDelayedRecords() {
+        return getDelayedMaterialRecords().filter(function (record) {
+          return record.date >= state.dateStart && record.date <= state.dateEnd &&
+            (!state.delayProject || record.project === state.delayProject) &&
+            (!state.delayMaterial || record.material === state.delayMaterial);
+        });
+      }
+
+      function getDelayChartRows() {
+        const records = getSelectedDelayedRecords();
+        return delayMaterials.filter(function (material) {
+          return !state.delayMaterial || material === state.delayMaterial;
+        }).map(function (material) {
+          const matching = records.filter(function (record) { return record.material === material; });
+          if (!matching.length) return null;
+          const expected = matching.reduce(function (total, record) { return total + record.expectedDays; }, 0) / matching.length;
+          const actual = matching.reduce(function (total, record) { return total + record.actualDays; }, 0) / matching.length;
+          return { material: material, expected: expected, actual: actual, delayed: actual - expected };
+        }).filter(Boolean);
+      }
+
+      function monthlyPrForPeriod() {
+        return monthlyPr.map(function (item) {
+          const days = monthShare(item.month);
+          const totalDays = new Date(Date.UTC(2026, item.month, 0)).getUTCDate();
+          const share = days / totalDays;
+          return { label: item.label, open: item.open * share, closed: item.closed * share, days: days };
+        }).filter(function (item) { return item.days > 0; });
       }
 
       function showToast(message) {
@@ -895,15 +1025,40 @@
       }
 
       function dashboardMarkup() {
-        return '<div class="page-heading dashboard-heading"><div class="dashboard-summary"><h1>Procurement &amp; Project Overview</h1><p>Consolidated cost tracking, purchase requisitions, contractor aging, and material flow across active sites.</p></div><span class="dashboard-date">' + icon("i-clock") + 'Q2 FY 2026 · Live Summary</span></div>'
+        const share = periodShare();
+        const selectedPr = monthlyPrForPeriod();
+        const closedPr = selectedPr.reduce(function (total, month) { return total + month.closed; }, 0);
+        const delayRecords = getSelectedDelayedRecords();
+        const averageDelay = delayRecords.length
+          ? delayRecords.reduce(function (total, record) { return total + record.actualDays - record.expectedDays; }, 0) / delayRecords.length
+          : null;
+        const projectOptions = '<option value="">All projects</option>' + delayProjects.map(function (project) {
+          return '<option value="' + escapeHtml(project) + '"' + (state.delayProject === project ? " selected" : "") + '>' + escapeHtml(project) + '</option>';
+        }).join("");
+        const materialOptions = '<option value="">All materials</option>' + delayMaterials.map(function (material) {
+          return '<option value="' + escapeHtml(material) + '"' + (state.delayMaterial === material ? " selected" : "") + '>' + escapeHtml(material) + '</option>';
+        }).join("");
+        const delayBadge = averageDelay === null ? "No delay data" : "Avg. delay " + averageDelay.toFixed(1) + " days";
+        return '<div class="page-heading dashboard-heading"><div class="dashboard-summary"><h1>Procurement &amp; Project Overview</h1><p>Consolidated cost tracking, purchase requisitions, contractor aging, and material flow across active sites.</p></div>'
+          + '<div class="date-control"><button class="dashboard-date" id="dashboard-date-toggle" type="button" aria-label="Choose dashboard date range" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-range-popover">' + icon("i-clock") + '<span id="dashboard-date-label">' + escapeHtml(formatDateRange()) + '</span></button>'
+          + '<section class="date-popover" id="date-range-popover" role="dialog" aria-labelledby="date-range-title" hidden><h2 id="date-range-title">Select time period</h2><p>Choose dates within the illustrative data window, Jul 1–Dec 31, 2026.</p>'
+          + '<form id="date-range-form"><div class="date-range-fields"><label for="date-range-start">Start date<input id="date-range-start" name="start" type="date" min="' + samplePeriodStart + '" max="' + samplePeriodEnd + '" value="' + state.dateStart + '" required></label>'
+          + '<label for="date-range-end">End date<input id="date-range-end" name="end" type="date" min="' + samplePeriodStart + '" max="' + samplePeriodEnd + '" value="' + state.dateEnd + '" required></label></div>'
+          + '<div class="date-range-error" id="date-range-error" role="alert" aria-live="polite"></div><div class="date-popover-actions"><button class="outline-btn" id="date-range-cancel" type="button">Cancel</button><button class="primary-btn" type="submit">Apply period</button></div></form></section></div></div>'
+          + '<p class="dashboard-data-note">Illustrative demo data. Summary values are distributed evenly by day across the sample window; the delayed-material chart uses dated sample records.</p>'
           + '<section class="dashboard-grid" aria-label="Dashboard analytics">'
-          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Work Category Budget</h2><p>Illustrative budget allocation by work category (billions)</p></div><span class="chart-badge">12.25B Total Budget</span></header><div class="chart-wrap"><canvas id="workCategoryChart" role="img" aria-label="Horizontal bar chart of budget by work category"></canvas></div></article>'
-          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Project Cost Summary Report</h2><p>Green Valley Residency · Amounts in millions</p></div><span class="chart-badge">479.39M Budget</span></header><div class="chart-wrap"><canvas id="projectCostChart" role="img" aria-label="Grouped bar chart comparing budget, work orders, budget balance, certified, paid, and outstanding amounts for Green Valley Residency"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Work Category Budget</h2><p>Illustrative budget allocation by work category (billions)</p></div><span class="chart-badge">' + (12.25 * share).toFixed(2) + 'B Budget in Period</span></header><div class="chart-wrap"><canvas id="workCategoryChart" role="img" aria-label="Horizontal bar chart of budget by work category"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Project Cost Summary Report</h2><p>Green Valley Residency · Amounts in millions</p></div><span class="chart-badge">' + (479.39 * share).toFixed(2) + 'M Budget in Period</span></header><div class="chart-wrap"><canvas id="projectCostChart" role="img" aria-label="Grouped bar chart comparing budget, work orders, budget balance, certified, paid, and outstanding amounts for Green Valley Residency"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Top 10 Work Orders by Value</h2><p>WO value compared with abstracted and certified amounts (millions)</p></div><span class="chart-badge muted-badge">Top 10</span></header><div class="chart-wrap chart-wrap-tall"><canvas id="workOrderChart" role="img" aria-label="Horizontal bar chart comparing work order, abstracted, and certified values for ten work orders"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Qty · Indent vs PO vs GRN vs Issue</h2><p>Quantity by material (thousands of units)</p></div><span class="chart-badge">8 Materials</span></header><div class="chart-wrap chart-wrap-tall"><canvas id="materialFlowChart" role="img" aria-label="Grouped bar chart comparing indented, ordered, received, and issued quantities for eight materials"></canvas></div></article>'
-          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Open PR vs. Close PR</h2><p>Monthly purchase requisition volume trend</p></div><span class="chart-badge muted-badge">184 Closed / Dec</span></header><div class="chart-wrap"><canvas id="prTrendChart" aria-label="Line chart comparing open and closed purchase requisitions"></canvas></div></article>'
+          + '<article class="dashboard-card delay-card"><header class="section-heading"><div><h2>Delayed Material Analysis</h2><p>Bars = actual days; orange line and dots = expected days. The gap is the delay.</p></div><span class="chart-badge muted-badge" id="delay-chart-badge">' + delayBadge + '</span></header>'
+          + '<div class="delay-controls"><label class="delay-filter"><span>Project</span><select id="delay-project-filter" aria-label="Filter delayed materials by project">' + projectOptions + '</select></label>'
+          + '<label class="delay-filter"><span>Material</span><select id="delay-material-filter" aria-label="Filter delayed materials by material">' + materialOptions + '</select></label></div>'
+          + '<div class="chart-wrap chart-wrap-tall" id="delay-chart-wrap"><canvas id="delayChart" role="img" aria-label="Mixed bar and line chart comparing actual delivery days and expected delivery days by material"></canvas></div>'
+          + '<p class="delay-chart-empty" id="delay-chart-empty" role="status" hidden>No delayed-material records match this project, material, and date range.</p></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Open PR vs. Close PR</h2><p>Monthly purchase requisition volume in selected period</p></div><span class="chart-badge muted-badge">' + Math.round(closedPr) + ' Closed</span></header><div class="chart-wrap"><canvas id="prTrendChart" aria-label="Line chart comparing open and closed purchase requisitions"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Contractor Payment Aging</h2><p>Share of pending contractor invoices by aging bracket (%)</p></div><span class="chart-badge muted-badge">100% Total Payables</span></header><div class="chart-wrap"><canvas id="agingChart" aria-label="Horizontal bar chart showing contractor payment aging"></canvas></div></article>'
-          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Ordered vs. Received vs. Consumed</h2><p>Current inventory lifecycle distribution (Metric Tons)</p></div><span class="chart-badge">12,450 MT Total</span></header><div class="chart-wrap"><canvas id="materialChart" aria-label="Doughnut chart comparing material ordered, received, and consumed"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Ordered vs. Received vs. Consumed</h2><p>Inventory lifecycle distribution in selected period (Metric Tons)</p></div><span class="chart-badge">' + Math.round(12450 * share).toLocaleString() + ' MT</span></header><div class="chart-wrap"><canvas id="materialChart" aria-label="Doughnut chart comparing material ordered, received, and consumed"></canvas></div></article>'
           + '</section>';
       }
 
@@ -928,6 +1083,9 @@
         Chart.defaults.color = axisColor;
         const legendOptions = { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } };
         const gridColor = dark ? "#334543" : "#e7e8e8";
+        const share = periodShare();
+        const delayRows = getDelayChartRows();
+        const prRows = monthlyPrForPeriod();
         const moneyTooltip = {
           callbacks: {
             label: function (context) {
@@ -955,7 +1113,7 @@
             labels: ["Civil & structural", "Roads & infrastructure", "Electrical", "Mechanical / HVAC", "Water & plumbing", "Safety & systems"],
             datasets: [{
               label: "Allocated budget",
-              data: [4.25, 2.8, 2.1, 1.35, 0.95, 0.8],
+              data: [4.25, 2.8, 2.1, 1.35, 0.95, 0.8].map(function (value) { return value * share; }),
               backgroundColor: ["#2585c5", "#e7a12d", "#18a999", "#8d6ac8", "#e27659", "#56a76a"],
               borderRadius: 5,
               barThickness: 22
@@ -966,7 +1124,7 @@
             indexAxis: "y", responsive: true, maintainAspectRatio: false,
             plugins: {
               legend: { display: false },
-              tooltip: { callbacks: { label: function (context) { return " BDT " + context.raw.toFixed(2) + "B allocated"; } } }
+            tooltip: { callbacks: { label: function (context) { return " " + context.raw.toFixed(2) + "B allocated"; } } }
             },
             scales: {
               x: { beginAtZero: true, max: 5, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "B"; } } },
@@ -979,12 +1137,12 @@
           data: {
             labels: ["Green Valley Residency"],
             datasets: [
-              { label: "Budget Amount", data: [479.39], backgroundColor: "#3699d0", borderRadius: 3 },
-              { label: "WO / PO Amount", data: [69.76], backgroundColor: "#f0a21a", borderRadius: 3 },
-              { label: "Budget Balance", data: [409.68], backgroundColor: "#20b89c", borderRadius: 3 },
-              { label: "Certified Amount", data: [7.14], backgroundColor: "#d45d18", borderRadius: 3 },
-              { label: "Paid Amount", data: [4.21], backgroundColor: "#9364b8", borderRadius: 3 },
-              { label: "Outstanding Amount", data: [2.56], backgroundColor: "#35a66b", borderRadius: 3 }
+              { label: "Budget Amount", data: [479.39 * share], backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "WO / PO Amount", data: [69.76 * share], backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "Budget Balance", data: [409.68 * share], backgroundColor: "#20b89c", borderRadius: 3 },
+              { label: "Certified Amount", data: [7.14 * share], backgroundColor: "#d45d18", borderRadius: 3 },
+              { label: "Paid Amount", data: [4.21 * share], backgroundColor: "#9364b8", borderRadius: 3 },
+              { label: "Outstanding Amount", data: [2.56 * share], backgroundColor: "#35a66b", borderRadius: 3 }
             ]
           },
           options: {
@@ -1001,9 +1159,9 @@
           data: {
             labels: ["WO/GVR/26-273 · Micon Enterprise", "WO/GVR/26-272 · Micon Enterprise", "WO/GVR/26-271 · BuildTech", "WO/GVR/26-270 · Delta Builders", "WO/GVR/26-269 · Atlas Engineering", "WO/GVR/26-268 · Northstar", "WO/GVR/26-267 · Micon Enterprise", "WO/GVR/26-266 · BuildTech", "WO/GVR/26-265 · Delta Builders", "WO/GVR/26-264 · Atlas Engineering"],
             datasets: [
-              { label: "WO Value", data: [3.38, 3.36, 0.3, 2.74, 2.28, 1.96, 1.82, 1.65, 1.47, 1.2], backgroundColor: "#3699d0", borderRadius: 3 },
-              { label: "Abstracted", data: [1.35, 1.68, 0.005, 1.82, 1.42, 1.25, 1.08, 0.94, 0.82, 0.65], backgroundColor: "#f0a21a", borderRadius: 3 },
-              { label: "Certified", data: [0.513, 0, 0, 1.14, 0.96, 0.84, 0.72, 0.63, 0.54, 0.41], backgroundColor: "#20b89c", borderRadius: 3 }
+              { label: "WO Value", data: [3.38, 3.36, 0.3, 2.74, 2.28, 1.96, 1.82, 1.65, 1.47, 1.2].map(function (value) { return value * share; }), backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "Abstracted", data: [1.35, 1.68, 0.005, 1.82, 1.42, 1.25, 1.08, 0.94, 0.82, 0.65].map(function (value) { return value * share; }), backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "Certified", data: [0.513, 0, 0, 1.14, 0.96, 0.84, 0.72, 0.63, 0.54, 0.41].map(function (value) { return value * share; }), backgroundColor: "#20b89c", borderRadius: 3 }
             ]
           },
           options: {
@@ -1020,10 +1178,10 @@
           data: {
             labels: [["Electrical", "equipment"], "Pile", "Cement", ["RMC low", "strength"], "Rebar", "Stone", "Sand", "Aggregate"],
             datasets: [
-              { label: "Indent", data: [89.05, 24.45, 15.37, 6.6, 1.8, 1.5, 1.2, 0.262], backgroundColor: "#3699d0", borderRadius: 3 },
-              { label: "PO", data: [33.47, 12.4, 8.2, 4.1, 0.9, 0.8, 0.7, 0.092], backgroundColor: "#f0a21a", borderRadius: 3 },
-              { label: "GRN", data: [18.2, 7.8, 5.1, 2.6, 0.6, 0.5, 0.4, 0.06], backgroundColor: "#20b89c", borderRadius: 3 },
-              { label: "Issue", data: [12.6, 6.3, 4.2, 1.4, 0.4, 0.25, 0.3, 0.04], backgroundColor: "#d45d18", borderRadius: 3 }
+              { label: "Indent", data: [89.05, 24.45, 15.37, 6.6, 1.8, 1.5, 1.2, 0.262].map(function (value) { return value * share; }), backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "PO", data: [33.47, 12.4, 8.2, 4.1, 0.9, 0.8, 0.7, 0.092].map(function (value) { return value * share; }), backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "GRN", data: [18.2, 7.8, 5.1, 2.6, 0.6, 0.5, 0.4, 0.06].map(function (value) { return value * share; }), backgroundColor: "#20b89c", borderRadius: 3 },
+              { label: "Issue", data: [12.6, 6.3, 4.2, 1.4, 0.4, 0.25, 0.3, 0.04].map(function (value) { return value * share; }), backgroundColor: "#d45d18", borderRadius: 3 }
             ]
           },
           options: {
@@ -1038,13 +1196,54 @@
             }
           }
         }));
+        const delayChartWrap = document.getElementById("delay-chart-wrap");
+        const delayChartEmpty = document.getElementById("delay-chart-empty");
+        if (delayRows.length) {
+          delayChartWrap.hidden = false;
+          delayChartEmpty.hidden = true;
+          const delayAxisMax = Math.max(10, Math.ceil(Math.max.apply(null, delayRows.map(function (row) { return row.actual; })) / 5) * 5);
+          dashboardCharts.push(new Chart(document.getElementById("delayChart"), {
+            type: "bar",
+            data: {
+              labels: delayRows.map(function (row) { return row.material; }),
+              datasets: [
+                { type: "bar", label: "Actual delivery (days)", data: delayRows.map(function (row) { return row.actual; }), backgroundColor: "#3699d0", borderRadius: 4, barPercentage: .72, order: 2 },
+                { type: "line", label: "Expected time (days)", data: delayRows.map(function (row) { return row.expected; }), borderColor: "#ed9b26", backgroundColor: "#ed9b26", borderWidth: 3, pointStyle: "circle", pointRadius: 6, pointHoverRadius: 8, pointBackgroundColor: "#fff", pointBorderColor: "#ed9b26", pointBorderWidth: 2.5, tension: .2, order: 1 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } },
+                tooltip: {
+                  callbacks: {
+                    title: function (items) { return items.length ? delayRows[items[0].dataIndex].material : ""; },
+                    label: function (context) {
+                      const row = delayRows[context.dataIndex];
+                      return context.dataset.type === "line"
+                        ? " Expected: " + row.expected.toFixed(1) + " days"
+                        : " Actual: " + row.actual.toFixed(1) + " days · " + row.delayed.toFixed(1) + " days delayed";
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: { beginAtZero: true, max: delayAxisMax, title: { display: true, text: "Average delivery days", color: axisColor }, grid: { color: gridColor }, ticks: { callback: function (value) { return value + " days"; } } },
+                x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 25, minRotation: 0, font: { size: 9 } } }
+              }
+            }
+          }));
+        } else {
+          delayChartWrap.hidden = true;
+          delayChartEmpty.hidden = false;
+        }
         dashboardCharts.push(new Chart(document.getElementById("prTrendChart"), {
           type: "line",
           data: {
-            labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            labels: prRows.map(function (item) { return item.label; }),
             datasets: [
-              { label: "Open PR", data: [68, 74, 62, 85, 79, 58], borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#0284c7", pointRadius: 3.5 },
-              { label: "Close PR", data: [112, 128, 135, 149, 166, 184], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#10b981", pointRadius: 3.5 }
+              { label: "Open PR", data: prRows.map(function (item) { return item.open; }), borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#0284c7", pointRadius: 3.5 },
+              { label: "Close PR", data: prRows.map(function (item) { return item.closed; }), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,.14)", borderWidth: 2.5, tension: .35, fill: true, pointBackgroundColor: "#10b981", pointRadius: 3.5 }
             ]
           },
           options: {
@@ -1078,7 +1277,7 @@
           type: "doughnut",
           data: {
             labels: ["Ordered", "Received", "Consumed"],
-            datasets: [{ data: [4800, 4150, 3500], backgroundColor: ["#0284c7", "#10b981", "#f59e0b"], borderColor: surfaceColor, borderWidth: 3, hoverOffset: 6 }]
+            datasets: [{ data: [4800, 4150, 3500].map(function (value) { return value * share; }), backgroundColor: ["#0284c7", "#10b981", "#f59e0b"], borderColor: surfaceColor, borderWidth: 3, hoverOffset: 6 }]
           },
           options: {
             responsive: true, maintainAspectRatio: false, cutout: "64%",
@@ -1102,8 +1301,75 @@
         return '<div class="activity-item"><span class="activity-mark"></span><div><div class="activity-copy"><strong>' + person + '</strong> ' + action + '</div><div class="activity-time">' + meta + '</div></div></div>';
       }
 
+      function closeDateRangePopover(restoreFocus) {
+        const popover = document.getElementById("date-range-popover");
+        const toggle = document.getElementById("dashboard-date-toggle");
+        if (!popover || popover.hidden) return;
+        popover.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        if (restoreFocus) toggle.focus();
+      }
+
+      function updateDelayChartBadge() {
+        const records = getSelectedDelayedRecords();
+        const badge = document.getElementById("delay-chart-badge");
+        if (!badge) return;
+        if (!records.length) {
+          badge.textContent = "No delay data";
+          return;
+        }
+        const average = records.reduce(function (total, record) { return total + record.actualDays - record.expectedDays; }, 0) / records.length;
+        badge.textContent = "Avg. delay " + average.toFixed(1) + " days";
+      }
+
+      function bindDashboardControls() {
+        const dateToggle = document.getElementById("dashboard-date-toggle");
+        const datePopover = document.getElementById("date-range-popover");
+        const dateForm = document.getElementById("date-range-form");
+        dateToggle.addEventListener("click", function () {
+          const opening = datePopover.hidden;
+          datePopover.hidden = !opening;
+          dateToggle.setAttribute("aria-expanded", String(opening));
+          if (opening) {
+            document.getElementById("date-range-start").value = state.dateStart;
+            document.getElementById("date-range-end").value = state.dateEnd;
+            document.getElementById("date-range-error").textContent = "";
+            document.getElementById("date-range-start").focus();
+          }
+        });
+        document.getElementById("date-range-cancel").addEventListener("click", function () {
+          closeDateRangePopover(true);
+        });
+        dateForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (!dateForm.reportValidity()) return;
+          const start = document.getElementById("date-range-start").value;
+          const end = document.getElementById("date-range-end").value;
+          if (start > end) {
+            document.getElementById("date-range-error").textContent = "End date must be on or after the start date.";
+            document.getElementById("date-range-end").focus();
+            return;
+          }
+          state.dateStart = start;
+          state.dateEnd = end;
+          renderDashboard();
+          document.getElementById("dashboard-date-toggle").focus();
+        });
+        document.getElementById("delay-project-filter").addEventListener("change", function (event) {
+          state.delayProject = event.target.value;
+          updateDelayChartBadge();
+          renderDashboardCharts();
+        });
+        document.getElementById("delay-material-filter").addEventListener("change", function (event) {
+          state.delayMaterial = event.target.value;
+          updateDelayChartBadge();
+          renderDashboardCharts();
+        });
+      }
+
       function renderDashboard() {
         workspace.innerHTML = dashboardMarkup();
+        bindDashboardControls();
         renderDashboardCharts();
         initializeDashboardReveal();
       }
@@ -1270,6 +1536,11 @@
         applyTheme(isDark, true);
         if (state.page === "Dashboard") renderDashboardCharts();
       });
+      document.addEventListener("pointerdown", function (event) {
+        const dateControl = document.querySelector(".date-control");
+        const datePopover = document.getElementById("date-range-popover");
+        if (datePopover && !datePopover.hidden && dateControl && !dateControl.contains(event.target)) closeDateRangePopover(false);
+      });
       window.addEventListener("resize", function () {
         const nextDesktop = window.innerWidth >= 701;
         if (nextDesktop !== viewportDesktop && !appScreen.hidden) initializeSidebar();
@@ -1293,7 +1564,9 @@
       modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
-          if (!modal.hidden) closeModal();
+          const datePopover = document.getElementById("date-range-popover");
+          if (datePopover && !datePopover.hidden) closeDateRangePopover(true);
+          else if (!modal.hidden) closeModal();
           else if (drawer.classList.contains("open")) {
             closeDrawer();
             document.getElementById("open-drawer").focus();
