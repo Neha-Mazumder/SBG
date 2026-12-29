@@ -356,7 +356,72 @@
     .chart-badge.muted-badge { background: #e7e8e8; color: #003a3e; }
     .chart-badge.teal-badge { background: #0d5257; color: white; }
     .chart-wrap { position: relative; width: 100%; height: 264px; }
+    .chart-wrap.chart-wrap-tall { height: 320px; }
     .chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+    .app-screen { background: var(--wash); color: var(--ink); transition: background .2s ease, color .2s ease; }
+    .theme-toggle { width: 34px !important; height: 34px !important; }
+    .dashboard-grid.reveal-ready .dashboard-card { opacity: 0; transform: translateY(14px); }
+    .dashboard-grid.reveal-ready .dashboard-card.is-visible { opacity: 1; transform: translateY(0); transition: opacity .4s ease, transform .4s ease; transition-delay: calc(var(--reveal-order, 0) * 55ms); }
+    .app-screen[data-theme="dark"] { --ink: #e8efee; --muted: #aab8b6; --line: #334543; --surface: #182321; --wash: #101817; color-scheme: dark; }
+    .app-screen[data-theme="dark"] .topbar { border-color: var(--line); background: rgba(17,26,25,.97); }
+    .app-screen[data-theme="dark"] .topbar .icon-btn { border-color: var(--line); background: #202e2c; color: #dce8e6; }
+    .app-screen[data-theme="dark"] .topbar .icon-btn:hover { background: #293a37; }
+    .app-screen[data-theme="dark"] .topbar .brand-lockup,
+    .app-screen[data-theme="dark"] .page-heading h1,
+    .app-screen[data-theme="dark"] .dashboard-summary h1,
+    .app-screen[data-theme="dark"] .dashboard-card .section-heading h2,
+    .app-screen[data-theme="dark"] .user-name { color: #e8efee; }
+    .app-screen[data-theme="dark"] .page-heading p,
+    .app-screen[data-theme="dark"] .dashboard-summary p,
+    .app-screen[data-theme="dark"] .dashboard-card .section-heading p,
+    .app-screen[data-theme="dark"] .user-role { color: #aab8b6; }
+    .app-screen[data-theme="dark"] .dashboard-date,
+    .app-screen[data-theme="dark"] .dashboard-card,
+    .app-screen[data-theme="dark"] .stat-card,
+    .app-screen[data-theme="dark"] .panel,
+    .app-screen[data-theme="dark"] .table-panel,
+    .app-screen[data-theme="dark"] .mini-stat,
+    .app-screen[data-theme="dark"] .modal { border-color: var(--line); background: #182321; color: var(--ink); }
+    .app-screen[data-theme="dark"] .dashboard-card,
+    .app-screen[data-theme="dark"] .stat-card,
+    .app-screen[data-theme="dark"] .panel,
+    .app-screen[data-theme="dark"] .table-panel { box-shadow: 0 3px 14px rgba(0,0,0,.14); }
+    .app-screen[data-theme="dark"] .chart-badge { background: #29444f; color: #d4e9f2; }
+    .app-screen[data-theme="dark"] .chart-badge.muted-badge { background: #293735; color: #dce8e6; }
+    .app-screen[data-theme="dark"] .dashboard-date { color: #dce8e6; }
+    .app-screen[data-theme="dark"] .stat-label,
+    .app-screen[data-theme="dark"] .stat-foot,
+    .app-screen[data-theme="dark"] .section-heading p,
+    .app-screen[data-theme="dark"] .mini-stat span,
+    .app-screen[data-theme="dark"] .table-footer { color: #aab8b6; }
+    .app-screen[data-theme="dark"] .stat-value,
+    .app-screen[data-theme="dark"] .mini-stat strong,
+    .app-screen[data-theme="dark"] .approval-title,
+    .app-screen[data-theme="dark"] .activity-copy strong { color: #e8efee; }
+    .app-screen[data-theme="dark"] .approval-row,
+    .app-screen[data-theme="dark"] .activity-item,
+    .app-screen[data-theme="dark"] .table-footer,
+    .app-screen[data-theme="dark"] .table-toolbar { border-color: var(--line); }
+    .app-screen[data-theme="dark"] .approval-subtitle,
+    .app-screen[data-theme="dark"] .activity-copy,
+    .app-screen[data-theme="dark"] .activity-time { color: #b7c3c1; }
+    .app-screen[data-theme="dark"] .outline-btn,
+    .app-screen[data-theme="dark"] .period-select,
+    .app-screen[data-theme="dark"] .search-field input,
+    .app-screen[data-theme="dark"] .table-controls select,
+    .app-screen[data-theme="dark"] .modal .field input,
+    .app-screen[data-theme="dark"] .modal .field select { border-color: var(--line); background: #202e2c; color: #e8efee; }
+    .app-screen[data-theme="dark"] .outline-btn:hover { background: #293a37; }
+    .app-screen[data-theme="dark"] .data-table th { background: #202e2c; color: #b7c3c1; }
+    .app-screen[data-theme="dark"] .data-table td { border-color: var(--line); color: #b7c3c1; }
+    .app-screen[data-theme="dark"] .data-table td:first-child { color: #e8efee; }
+    .app-screen[data-theme="dark"] .modal-header p { color: #b7c3c1; }
+    .app-screen[data-theme="dark"] .modal .icon-btn { background: #202e2c; color: #dce8e6; }
+    .app-screen[data-theme="dark"] .table-empty { color: #aab8b6 !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .dashboard-grid.reveal-ready .dashboard-card,
+      .dashboard-grid.reveal-ready .dashboard-card.is-visible { opacity: 1; transform: none; transition: none; }
+    }
     .nav-drawer { top: 66px; right: auto; left: 8px; bottom: 8px; width: 288px; background: #0d5257; box-shadow: 5px 5px 20px rgba(15,41,58,.14); transform: translateX(-105%); }
     .nav-drawer.open { transform: translateX(0); }
     .drawer-header { justify-content: flex-start; padding: 19px 20px 10px; border: 0; }
@@ -460,6 +525,8 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1 0 1.9-.2 2.7-.5"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
@@ -525,6 +592,7 @@
         <span class="topbar-product">SBG E-Procurement</span>
       </div>
       <div class="topbar-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <button class="user-chip" id="profile-button" type="button" aria-label="Sign out">
           <span class="avatar" id="top-avatar">SB</span>
           <span class="user-details"><span class="user-name" id="top-user-name">Arif Rahman</span><span class="user-role">Procurement Lead</span></span>
@@ -649,6 +717,7 @@
       const drawerScrim = document.getElementById("drawer-scrim");
       const navGroups = document.getElementById("navigation-groups");
       const modal = document.getElementById("record-modal");
+      const themeToggle = document.getElementById("theme-toggle");
       let toastTimer;
       let viewportDesktop = window.innerWidth >= 701;
 
@@ -668,6 +737,22 @@
         toast.classList.add("show");
         window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2800);
+      }
+
+      function applyTheme(isDark, persist) {
+        appScreen.dataset.theme = isDark ? "dark" : "light";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+        themeToggle.title = isDark ? "Switch to light theme" : "Switch to dark theme";
+        themeToggle.innerHTML = icon(isDark ? "i-sun" : "i-moon");
+        if (persist) {
+          try {
+            localStorage.setItem("sbg-theme", isDark ? "dark" : "light");
+          } catch (error) {
+            console.error("Could not save the selected theme in local storage.", error);
+            showToast("Theme changed, but this browser could not save your preference.");
+          }
+        }
       }
 
       function getUser() {
@@ -812,7 +897,10 @@
       function dashboardMarkup() {
         return '<div class="page-heading dashboard-heading"><div class="dashboard-summary"><h1>Procurement &amp; Project Overview</h1><p>Consolidated cost tracking, purchase requisitions, contractor aging, and material flow across active sites.</p></div><span class="dashboard-date">' + icon("i-clock") + 'Q2 FY 2026 · Live Summary</span></div>'
           + '<section class="dashboard-grid" aria-label="Dashboard analytics">'
-          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Project Cost Summary Report</h2><p>Budget Amount vs. Paid Amount (in USD Millions)</p></div><span class="chart-badge">72.4% Disbursed</span></header><div class="chart-wrap"><canvas id="projectCostChart" aria-label="Bar chart comparing budget and paid amounts across projects"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Work Category Budget</h2><p>Illustrative budget allocation by work category (billions)</p></div><span class="chart-badge">12.25B Total Budget</span></header><div class="chart-wrap"><canvas id="workCategoryChart" role="img" aria-label="Horizontal bar chart of budget by work category"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Project Cost Summary Report</h2><p>Green Valley Residency · Amounts in millions</p></div><span class="chart-badge">479.39M Budget</span></header><div class="chart-wrap"><canvas id="projectCostChart" role="img" aria-label="Grouped bar chart comparing budget, work orders, budget balance, certified, paid, and outstanding amounts for Green Valley Residency"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Top 10 Work Orders by Value</h2><p>WO value compared with abstracted and certified amounts (millions)</p></div><span class="chart-badge muted-badge">Top 10</span></header><div class="chart-wrap chart-wrap-tall"><canvas id="workOrderChart" role="img" aria-label="Horizontal bar chart comparing work order, abstracted, and certified values for ten work orders"></canvas></div></article>'
+          + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Qty · Indent vs PO vs GRN vs Issue</h2><p>Quantity by material (thousands of units)</p></div><span class="chart-badge">8 Materials</span></header><div class="chart-wrap chart-wrap-tall"><canvas id="materialFlowChart" role="img" aria-label="Grouped bar chart comparing indented, ordered, received, and issued quantities for eight materials"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Open PR vs. Close PR</h2><p>Monthly purchase requisition volume trend</p></div><span class="chart-badge muted-badge">184 Closed / Dec</span></header><div class="chart-wrap"><canvas id="prTrendChart" aria-label="Line chart comparing open and closed purchase requisitions"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Contractor Payment Aging</h2><p>Share of pending contractor invoices by aging bracket (%)</p></div><span class="chart-badge muted-badge">100% Total Payables</span></header><div class="chart-wrap"><canvas id="agingChart" aria-label="Horizontal bar chart showing contractor payment aging"></canvas></div></article>'
           + '<article class="dashboard-card"><header class="section-heading"><div><h2>Material Ordered vs. Received vs. Consumed</h2><p>Current inventory lifecycle distribution (Metric Tons)</p></div><span class="chart-badge">12,450 MT Total</span></header><div class="chart-wrap"><canvas id="materialChart" aria-label="Doughnut chart comparing material ordered, received, and consumed"></canvas></div></article>'
@@ -820,6 +908,7 @@
       }
 
       let dashboardCharts = [];
+      let dashboardRevealObserver = null;
 
       function renderDashboardCharts() {
         dashboardCharts.forEach(function (chart) { chart.destroy(); });
@@ -832,25 +921,120 @@
           return;
         }
 
+        const dark = appScreen.getAttribute("data-theme") === "dark";
+        const axisColor = dark ? "#b7c3c1" : "#404849";
+        const surfaceColor = dark ? "#182321" : "#ffffff";
         Chart.defaults.font.family = '"Instrument Sans", sans-serif';
-        Chart.defaults.color = "#404849";
+        Chart.defaults.color = axisColor;
         const legendOptions = { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } };
-        const gridColor = "#e7e8e8";
+        const gridColor = dark ? "#334543" : "#e7e8e8";
+        const moneyTooltip = {
+          callbacks: {
+            label: function (context) {
+              return " " + context.dataset.label + ": " + context.raw.toLocaleString() + "M";
+            }
+          }
+        };
+        const categoryValueLabels = {
+          id: "category-value-labels",
+          afterDatasetsDraw: function (chart) {
+            const context = chart.ctx;
+            context.save();
+            context.fillStyle = axisColor;
+            context.font = '600 10px "Instrument Sans", sans-serif';
+            context.textAlign = "left";
+            chart.getDatasetMeta(0).data.forEach(function (bar, index) {
+              context.fillText(chart.data.datasets[0].data[index].toFixed(2) + "B", bar.x + 6, bar.y + 4);
+            });
+            context.restore();
+          }
+        };
+        dashboardCharts.push(new Chart(document.getElementById("workCategoryChart"), {
+          type: "bar",
+          data: {
+            labels: ["Civil & structural", "Roads & infrastructure", "Electrical", "Mechanical / HVAC", "Water & plumbing", "Safety & systems"],
+            datasets: [{
+              label: "Allocated budget",
+              data: [4.25, 2.8, 2.1, 1.35, 0.95, 0.8],
+              backgroundColor: ["#2585c5", "#e7a12d", "#18a999", "#8d6ac8", "#e27659", "#56a76a"],
+              borderRadius: 5,
+              barThickness: 22
+            }]
+          },
+          plugins: [categoryValueLabels],
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: function (context) { return " BDT " + context.raw.toFixed(2) + "B allocated"; } } }
+            },
+            scales: {
+              x: { beginAtZero: true, max: 5, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "B"; } } },
+              y: { grid: { display: false } }
+            }
+          }
+        }));
         dashboardCharts.push(new Chart(document.getElementById("projectCostChart"), {
           type: "bar",
           data: {
-            labels: ["Meghna Plant", "Gazipur Hub", "Chittagong Port", "Sylhet Depot", "Dhaka HQ"],
+            labels: ["Green Valley Residency"],
             datasets: [
-              { label: "Budget Amount ($M)", data: [14.5, 11.2, 16.8, 8.4, 9.6], backgroundColor: "#0d5257", borderRadius: 5, barPercentage: .72, categoryPercentage: .65 },
-              { label: "Paid Amount ($M)", data: [11.2, 8.9, 10.4, 6.8, 6.5], backgroundColor: "#f59e0b", borderRadius: 5, barPercentage: .72, categoryPercentage: .65 }
+              { label: "Budget Amount", data: [479.39], backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "WO / PO Amount", data: [69.76], backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "Budget Balance", data: [409.68], backgroundColor: "#20b89c", borderRadius: 3 },
+              { label: "Certified Amount", data: [7.14], backgroundColor: "#d45d18", borderRadius: 3 },
+              { label: "Paid Amount", data: [4.21], backgroundColor: "#9364b8", borderRadius: 3 },
+              { label: "Outstanding Amount", data: [2.56], backgroundColor: "#35a66b", borderRadius: 3 }
             ]
           },
           options: {
             responsive: true, maintainAspectRatio: false,
-            plugins: { legend: legendOptions },
+            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 11 } }, tooltip: moneyTooltip },
             scales: {
-              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: function (value) { return "$" + value + "M"; } } },
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "M"; } } },
               x: { grid: { display: false } }
+            }
+          }
+        }));
+        dashboardCharts.push(new Chart(document.getElementById("workOrderChart"), {
+          type: "bar",
+          data: {
+            labels: ["WO/GVR/26-273 · Micon Enterprise", "WO/GVR/26-272 · Micon Enterprise", "WO/GVR/26-271 · BuildTech", "WO/GVR/26-270 · Delta Builders", "WO/GVR/26-269 · Atlas Engineering", "WO/GVR/26-268 · Northstar", "WO/GVR/26-267 · Micon Enterprise", "WO/GVR/26-266 · BuildTech", "WO/GVR/26-265 · Delta Builders", "WO/GVR/26-264 · Atlas Engineering"],
+            datasets: [
+              { label: "WO Value", data: [3.38, 3.36, 0.3, 2.74, 2.28, 1.96, 1.82, 1.65, 1.47, 1.2], backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "Abstracted", data: [1.35, 1.68, 0.005, 1.82, 1.42, 1.25, 1.08, 0.94, 0.82, 0.65], backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "Certified", data: [0.513, 0, 0, 1.14, 0.96, 0.84, 0.72, 0.63, 0.54, 0.41], backgroundColor: "#20b89c", borderRadius: 3 }
+            ]
+          },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } }, tooltip: moneyTooltip },
+            scales: {
+              x: { beginAtZero: true, max: 4, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "M"; } } },
+              y: { grid: { display: false }, ticks: { font: { size: 9 } } }
+            }
+          }
+        }));
+        dashboardCharts.push(new Chart(document.getElementById("materialFlowChart"), {
+          type: "bar",
+          data: {
+            labels: [["Electrical", "equipment"], "Pile", "Cement", ["RMC low", "strength"], "Rebar", "Stone", "Sand", "Aggregate"],
+            datasets: [
+              { label: "Indent", data: [89.05, 24.45, 15.37, 6.6, 1.8, 1.5, 1.2, 0.262], backgroundColor: "#3699d0", borderRadius: 3 },
+              { label: "PO", data: [33.47, 12.4, 8.2, 4.1, 0.9, 0.8, 0.7, 0.092], backgroundColor: "#f0a21a", borderRadius: 3 },
+              { label: "GRN", data: [18.2, 7.8, 5.1, 2.6, 0.6, 0.5, 0.4, 0.06], backgroundColor: "#20b89c", borderRadius: 3 },
+              { label: "Issue", data: [12.6, 6.3, 4.2, 1.4, 0.4, 0.25, 0.3, 0.04], backgroundColor: "#d45d18", borderRadius: 3 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } },
+              tooltip: { callbacks: { label: function (context) { return " " + context.dataset.label + ": " + context.raw.toLocaleString() + "K"; } } }
+            },
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { callback: function (value) { return value + "K"; } } },
+              x: { grid: { display: false }, ticks: { font: { size: 9 } } }
             }
           }
         }));
@@ -894,7 +1078,7 @@
           type: "doughnut",
           data: {
             labels: ["Ordered", "Received", "Consumed"],
-            datasets: [{ data: [4800, 4150, 3500], backgroundColor: ["#0284c7", "#10b981", "#f59e0b"], borderColor: "#fff", borderWidth: 3, hoverOffset: 6 }]
+            datasets: [{ data: [4800, 4150, 3500], backgroundColor: ["#0284c7", "#10b981", "#f59e0b"], borderColor: surfaceColor, borderWidth: 3, hoverOffset: 6 }]
           },
           options: {
             responsive: true, maintainAspectRatio: false, cutout: "64%",
@@ -921,6 +1105,26 @@
       function renderDashboard() {
         workspace.innerHTML = dashboardMarkup();
         renderDashboardCharts();
+        initializeDashboardReveal();
+      }
+
+      function initializeDashboardReveal() {
+        const grid = workspace.querySelector(".dashboard-grid");
+        if (dashboardRevealObserver) dashboardRevealObserver.disconnect();
+        dashboardRevealObserver = null;
+        if (!grid || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const cards = grid.querySelectorAll(".dashboard-card");
+        cards.forEach(function (card, index) { card.style.setProperty("--reveal-order", index); });
+        grid.classList.add("reveal-ready");
+        dashboardRevealObserver = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        cards.forEach(function (card) { dashboardRevealObserver.observe(card); });
       }
 
       function moduleNameFor(page) {
@@ -969,6 +1173,8 @@
         } else {
           dashboardCharts.forEach(function (chart) { chart.destroy(); });
           dashboardCharts = [];
+          if (dashboardRevealObserver) dashboardRevealObserver.disconnect();
+          dashboardRevealObserver = null;
           renderModule();
         }
         renderNav();
@@ -1059,6 +1265,11 @@
       });
       document.getElementById("profile-button").addEventListener("click", signOut);
       document.getElementById("logout-button").addEventListener("click", signOut);
+      themeToggle.addEventListener("click", function () {
+        const isDark = appScreen.dataset.theme !== "dark";
+        applyTheme(isDark, true);
+        if (state.page === "Dashboard") renderDashboardCharts();
+      });
       window.addEventListener("resize", function () {
         const nextDesktop = window.innerWidth >= 701;
         if (nextDesktop !== viewportDesktop && !appScreen.hidden) initializeSidebar();
@@ -1109,6 +1320,13 @@
         showToast("Record added to " + page + ".");
       });
 
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("sbg-theme") || "light";
+      } catch (error) {
+        console.error("Could not read the saved theme from local storage.", error);
+      }
+      applyTheme(savedTheme === "dark", false);
       const savedUser = getUser();
       if (savedUser) signIn(savedUser);
 
